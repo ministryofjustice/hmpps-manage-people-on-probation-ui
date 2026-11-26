@@ -1,6 +1,7 @@
 import { type Router } from 'express'
 import { PERSON_PHOTO_PATH } from '@ministryofjustice/hmpps-mpop-frontend-components-lib'
 import asyncMiddleware from '../middleware/asyncMiddleware'
+import parallelMiddleware from '../middleware/parallelMiddleware'
 import type { Services } from '../services'
 import controllers from '../controllers'
 import {
@@ -19,17 +20,21 @@ export default function caseRoutes(router: Router, { hmppsAuthClient, arnsCompon
   router.get(PERSON_PHOTO_PATH, asyncMiddleware(getPersonPhoto(hmppsAuthClient, mpopComponents)))
   router.all(
     ['/case/:crn', '/case/:crn/*path'],
-    getOasysLink(),
-    getSupervisionPackage(hmppsAuthClient, mpopComponents),
-    getPersonalDetails(hmppsAuthClient, arnsComponents, mpopComponents),
-    getPersonRiskFlags(hmppsAuthClient, mpopComponents),
-    getTierDetails(hmppsAuthClient, mpopComponents),
-    getNextAppointment(hmppsAuthClient, mpopComponents),
+    parallelMiddleware(
+      getOasysLink(),
+      // getPersonalDetails reads res.locals.supervisionPackageDetails, so must run after getSupervisionPackage
+      [
+        getSupervisionPackage(hmppsAuthClient, mpopComponents),
+        getPersonalDetails(hmppsAuthClient, arnsComponents, mpopComponents),
+      ],
+      getPersonRiskFlags(hmppsAuthClient, mpopComponents),
+      getTierDetails(hmppsAuthClient, mpopComponents),
+      getNextAppointment(hmppsAuthClient, mpopComponents),
+    ),
   )
   router.get(
     '/case/:crn',
-    getTierChangePrompt(hmppsAuthClient),
-    getSentences(hmppsAuthClient),
+    parallelMiddleware(getTierChangePrompt(hmppsAuthClient), getSentences(hmppsAuthClient)),
     asyncMiddleware(controllers.case.getCase(hmppsAuthClient)),
   )
 }
