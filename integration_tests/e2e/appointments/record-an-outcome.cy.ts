@@ -1,5 +1,6 @@
 import { DateTime } from 'luxon'
-import { dateWithYear, dayOfWeek } from '../../../server/utils'
+import { dateWithYear } from '../../../server/utils/dateWithYear'
+import { dayOfWeek } from '../../../server/utils/dayOfWeek'
 import Page from '../../pages/page'
 import OverviewPage from '../../pages/overview'
 import RecordAnOutcomePage from '../../pages/appointments/record-an-outcome.page'

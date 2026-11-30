@@ -8,7 +8,7 @@ import RiskDetailPage from '../pages/riskDetail'
 // @ts-ignore
 import mockRiskData from '../../wiremock/mappings/X000001-risk.json'
 import { RiskFlag } from '../../server/data/model/risk'
-import { dateWithYear, toSentenceCase } from '../../server/utils'
+import { dateWithYear } from '../../server/utils/dateWithYear'
 import { checkPopHeader } from './appointments/imports'
 import OverviewPage from '../pages/overview'
 import AppointmentsPage from '../pages/appointments'
@@ -134,7 +134,7 @@ const checkRiskPageView = ({
     const level = mockRiskFlags[i]?.levelDescription ?? mockRiskFlags[i]?.level
     page
       .getRowData('riskFlags', `risk${index}Level`, 'Value')
-      .should('contain.text', toSentenceCase(level.toLowerCase(), [], null, true, false))
+      .should('contain.text', `${level.charAt(0)}${level.slice(1).toLowerCase().replace(/_/g, ' ')}`)
     const classes = level !== 'INFORMATION_ONLY' ? ` rosh--${level.toLowerCase()}` : ''
     page
       .getElementData(`risk${index}LevelValue`)

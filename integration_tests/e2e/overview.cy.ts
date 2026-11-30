@@ -1,7 +1,7 @@
 import Page from '../pages/page'
 import OverviewPage from '../pages/overview'
 import { checkPopHeader, checkRiskToStaffAlert } from './appointments/imports'
-import { monthsOrDaysElapsed } from '../../server/utils'
+import { monthsOrDaysElapsed } from '../../server/utils/monthsOrDaysElapsed'
 
 context('Overview', () => {
   const stubSupervisionPackage = (enabled: boolean) => {
