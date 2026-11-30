@@ -2,7 +2,7 @@ import UserAppointments from '../../pages/userAppointments'
 import { getWiremockData, Wiremock } from '../../utils'
 import { UserActivity } from '../../../server/data/model/userSchedule'
 import mockResponse from '../../../wiremock/mappings/user-schedule.json'
-import { yearsSince } from '../../../server/utils'
+import { yearsSince } from '../../../server/utils/yearsSince'
 import ManageAppointmentPage from '../../pages/appointments/manage-appointment.page'
 
 const mockData = mockResponse as Wiremock

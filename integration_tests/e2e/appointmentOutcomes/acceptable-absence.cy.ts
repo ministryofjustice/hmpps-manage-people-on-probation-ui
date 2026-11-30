@@ -18,7 +18,7 @@ import { ExpectedOption, Journey, checkOptionRedirects, checkOptions } from './i
 import AcceptableAbsencePage from '../../pages/appointmentOutcomes/acceptable-absence.page'
 import RescheduleCheckYourAnswerPage from '../../pages/appointments/reschedule-check-your-answer.page'
 import { SentenceType } from '../../../server/data/model/sentenceDetails'
-import { dateWithDayAndWithYear } from '../../../server/utils'
+import { dateWithDayAndWithYear } from '../../../server/utils/dateWithDayAndWithYear'
 
 let manageAppointmentPage: ManageAppointmentPage
 let outcomePage: OutcomePage

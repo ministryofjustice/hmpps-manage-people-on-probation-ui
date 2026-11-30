@@ -1,5 +1,5 @@
 import { DateTime } from 'luxon'
-import { dateWithYear } from '../../../../server/utils'
+import { dateWithYear } from '../../../../server/utils/dateWithYear'
 import ArrangeAnotherAppointmentPage from '../../../pages/appointments/arrange-another-appointment.page'
 import AppointmentCheckYourAnswersPage from '../../../pages/appointments/check-your-answers.page'
 import AppointmentLocationDateTimePage from '../../../pages/appointments/location-date-time.page'
