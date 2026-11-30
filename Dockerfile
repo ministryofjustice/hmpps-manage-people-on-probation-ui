@@ -39,10 +39,20 @@ RUN CYPRESS_INSTALL_BINARY=0 NPM_CONFIG_AUDIT=false NPM_CONFIG_FUND=false npm ru
 ENV NODE_ENV='production'
 
 COPY . .
-# Set SKIP_SENTRY_UPLOAD=true for local builds to skip the Sentry sourcemap upload
+
+# SKIP_SENTRY_UPLOAD controls whether the Sentry sourcemap upload runs during the build.
+# - false (default): normal CI/production build, including the Sentry upload.
+# - true: local builds only. Skips the upload, e.g. when a VPN/proxy intercepts TLS and the
+#   upload fails with "self-signed certificate in certificate chain".
+# For local docker compose builds the value comes from the environment/.env file
+# (SKIP_SENTRY_UPLOAD) via docker-compose.yml. CI does not set it, so the default applies.
 ARG SKIP_SENTRY_UPLOAD=false
-RUN --mount=type=secret,id=sentry SENTRY_AUTH_TOKEN=$(cat /run/secrets/sentry) \
-    if [ "$SKIP_SENTRY_UPLOAD" = "true" ]; then node esbuild/esbuild.config.js --build; else npm run build; fi
+RUN --mount=type=secret,id=sentry,required=false \
+    if [ "$SKIP_SENTRY_UPLOAD" = "true" ]; then \
+      node esbuild/esbuild.config.js --build; \
+    else \
+      SENTRY_AUTH_TOKEN=$(cat /run/secrets/sentry) npm run build; \
+    fi
 
 RUN npm prune --no-audit --omit=dev
 
