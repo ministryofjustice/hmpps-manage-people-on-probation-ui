@@ -78,6 +78,7 @@ describe('Contact log page', () => {
 
         // Add assertions for the default design here
         expect($('table.contact-log-compact')).toHaveLength(1)
+        expect($('.app-contact-type-card').length).toBe(0)
       })
     })
   })
@@ -85,7 +86,7 @@ describe('Contact log page', () => {
     it('should render the contact log list in the new design', () => {
       const $ = render({ flags: { enableContactCardDesign20261126Squad3: true } })
 
-      // Add assertions for the new design here
+      expect($('.app-contact-type-card').length).toBeGreaterThanOrEqual(1)
       expect($('.contact-log-compact')).toHaveLength(0)
     })
   })
