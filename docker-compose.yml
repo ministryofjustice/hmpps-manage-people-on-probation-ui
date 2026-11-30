@@ -40,6 +40,9 @@ services:
 networks:
   hmpps:
 
+# create a secret for the Sentry auth token, which is used to upload sourcemaps during the build
+# for local builds with SKIP_SENTRY_UPLOAD=true, just create an empty file to avoid build errors, e.g.:
+#   touch .sentry-token
 secrets:
   sentry:
     file: .sentry-token
