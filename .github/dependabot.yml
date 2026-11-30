@@ -9,7 +9,7 @@ updates:
     open-pull-requests-limit: 10
     ignore:
       - dependency-name: "@opentelemetry/api"
-        versions: ["1.9.1"]
+        versions: ["1.9.1", "1.10.0"]
     groups:
       minor:
         update-types:
