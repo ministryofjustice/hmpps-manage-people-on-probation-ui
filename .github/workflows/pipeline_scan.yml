@@ -171,13 +171,13 @@ jobs:
           path: results.txt
       - name: send a failure slack message
         if: steps.veracode-pipeline-scan.outcome == 'failure' && inputs.channel_id != 'NO_SLACK'
-        uses: ministryofjustice/hmpps-github-shared-actions/.github/actions/slack_failure_results@aff6180015ac5ddbec7eff2e1f63266ce97462c4 # v1.1.9
+        uses: ministryofjustice/hmpps-github-shared-actions/.github/actions/slack_failure_results@cf153ef9fac2a87d0ae26cdd67c6b54dc6ce32f4 # v1.1.10
         with:
           SLACK_BOT_TOKEN: ${{ secrets.HMPPS_SRE_SLACK_BOT_TOKEN }}
           channel_id: ${{ inputs.channel_id }}
           input_file: results.txt
 
-      - uses: slackapi/slack-github-action@dcb1066f776dd043e64d0e8ba94ca15cc7e1875d # v4.0.0
+      - uses: slackapi/slack-github-action@0bc3581177d9a0f8d555e07689384b376528e8fa # v4.1.0
         if: steps.veracode-artifact-upload.conclusion == 'failure' && inputs.channel_id != 'NO_SLACK'
         with:
           channel-id: ${{ inputs.channel_id}}
