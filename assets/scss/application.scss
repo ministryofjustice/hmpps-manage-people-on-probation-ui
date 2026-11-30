@@ -47,7 +47,7 @@ $badge-color: #0b0c0c;
 @import './components/markdown';
 
 // Custom components
-@import '../../server/views/_components/generic-hmpps-card/generic-hmpps-card';
+@import '../../server/views/_components/contact-type-card/contact-type-card';
 
 .secondary-text {
   color: $govuk-secondary-text-colour; /* Using a GOV.UK Design System color */

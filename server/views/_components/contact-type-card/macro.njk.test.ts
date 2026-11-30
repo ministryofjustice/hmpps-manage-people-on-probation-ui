@@ -17,7 +17,7 @@ interface CardAction extends CardContent {
   attributes?: Record<string, string>
 }
 
-interface GenericHmppsCardParams {
+interface ContactTypeCardParams {
   title?: CardTitle
   titleCaption?: CardContent
   actions?: { items: CardAction[]; classes?: string }
@@ -29,19 +29,19 @@ interface GenericHmppsCardParams {
 
 const env = createNunjucksTestEnv()
 
-const render = (params: GenericHmppsCardParams = {}, caller?: string): cheerio.CheerioAPI => {
+const render = (params: ContactTypeCardParams = {}, caller?: string): cheerio.CheerioAPI => {
   const template = caller
-    ? `{% from "_components/generic-hmpps-card/macro.njk" import genericHMPPSCard %}{% call genericHMPPSCard(params) %}${caller}{% endcall %}`
-    : '{% from "_components/generic-hmpps-card/macro.njk" import genericHMPPSCard %}{{ genericHMPPSCard(params) }}'
+    ? `{% from "_components/contact-type-card/macro.njk" import contactTypeCard %}{% call contactTypeCard(params) %}${caller}{% endcall %}`
+    : '{% from "_components/contact-type-card/macro.njk" import contactTypeCard %}{{ contactTypeCard(params) }}'
   return cheerio.load(env.renderString(template, { params }))
 }
 
-describe('genericHMPPSCard', () => {
-  it('renders the card with the generic card class', () => {
+describe('contactTypeCard', () => {
+  it('renders the card with the contact type card class', () => {
     const $ = render({ classes: 'extra-class' })
     const card = $('.govuk-summary-card')
     expect(card.length).toBe(1)
-    expect(card.hasClass('app-hmpps-generic-card')).toBe(true)
+    expect(card.hasClass('app-contact-type-card')).toBe(true)
     expect(card.hasClass('extra-class')).toBe(true)
   })
 
@@ -85,19 +85,19 @@ describe('genericHMPPSCard', () => {
   describe('title caption', () => {
     it('renders caption text before the title', () => {
       const $ = render({ title: { text: 'Title' }, titleCaption: { text: 'Caption' } })
-      const caption = $('.app-hmpps-generic-card__caption')
+      const caption = $('.app-contact-type-card__caption')
       expect(caption.text().trim()).toBe('Caption')
       expect($('.govuk-summary-card__title').text()).toContain('Title')
     })
 
     it('renders caption html in preference to text', () => {
       const $ = render({ title: { text: 'Title' }, titleCaption: { html: '<strong>Html</strong>', text: 'Text' } })
-      expect($('.app-hmpps-generic-card__caption strong').text()).toBe('Html')
+      expect($('.app-contact-type-card__caption strong').text()).toBe('Html')
     })
 
     it('does not render a caption when none is given', () => {
       const $ = render({ title: { text: 'Title' } })
-      expect($('.app-hmpps-generic-card__caption').length).toBe(0)
+      expect($('.app-contact-type-card__caption').length).toBe(0)
     })
   })
 

@@ -1,7 +1,7 @@
-{% macro genericHMPPSCard(params) %}
+{% macro contactTypeCard(params) %}
     {%- set params = params | default({}) %}
     {%- set params = params | merge({
-        classes: (params.classes | default('')) + ' app-hmpps-generic-card'
+        classes: (params.classes | default('')) + ' app-contact-type-card'
     }) -%}
     {%- include "./template.njk" -%}
 {% endmacro %}

@@ -19,17 +19,10 @@ const activity = (overrides: Partial<Activity> = {}): Partial<Activity> => ({
 })
 
 const caption = ($: cheerio.CheerioAPI, index: number): string =>
-  $('.app-hmpps-generic-card__caption').eq(index).text().trim()
+  $('.app-contact-type-card__caption').eq(index).text().trim()
 
 const title = ($: cheerio.CheerioAPI, index: number): string =>
-  $('.govuk-summary-card__title')
-    .eq(index)
-    .clone()
-    .find('.app-hmpps-generic-card__caption')
-    .remove()
-    .end()
-    .text()
-    .trim()
+  $('.govuk-summary-card__title').eq(index).clone().find('.app-contact-type-card__caption').remove().end().text().trim()
 
 describe('Contact log card view', () => {
   it('renders nothing when there are no grouped activities', () => {
@@ -42,7 +35,7 @@ describe('Contact log card view', () => {
       { date: 'Thursday 9 February 2023', activities: [activity({ id: '1' }), activity({ id: '2' })] },
       { date: 'Wednesday 8 February 2023', activities: [activity({ id: '3' })] },
     ])
-    expect($('.govuk-summary-card.app-hmpps-generic-card')).toHaveLength(3)
+    expect($('.govuk-summary-card.app-contact-type-card')).toHaveLength(3)
   })
 
   it('shows the group date as the caption of each card in the group', () => {

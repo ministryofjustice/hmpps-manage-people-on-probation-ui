@@ -1,4 +1,4 @@
-{% from "_components/generic-hmpps-card/macro.njk" import genericHMPPSCard %}
+{% from "_components/contact-type-card/macro.njk" import contactTypeCard %}
 
 {% macro summaryLabel(activity) -%}
   {%- if activity.isCancelledCheckIn -%}
@@ -12,7 +12,7 @@
 {# For each grouped day #}
 {% for group in groupedActivities %}
     {% for activity in group.activities %}
-        {{ genericHMPPSCard({
+        {{ contactTypeCard({
             titleCaption: { text: group.date },
             title: { text: summaryLabel(activity) },
             actions: { items: [{ href: "/add", text: "Add" }] }

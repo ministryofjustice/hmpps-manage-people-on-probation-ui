@@ -18,11 +18,11 @@
 
 <div class="govuk-summary-card {%- if params.classes %} {{ params.classes }}{% endif %}"
   {{- govukAttributes(params.attributes) }}>
-  <div class="govuk-summary-card__title-wrapper app-hmpps-generic-card__title-wrapper">
+  <div class="govuk-summary-card__title-wrapper app-contact-type-card__title-wrapper">
   {% if params.title %}
     <h{{ headingLevel }} class="govuk-summary-card__title {%- if params.title.classes %} {{ params.title.classes }}{% endif %}">
       {%- if params.titleCaption.html or params.titleCaption.text %}
-      <span class="app-hmpps-generic-card__caption app-hmpps-heading-caption-s govuk-!-font-size-16 govuk-!-display-block govuk-!-font-weight-regular">
+      <span class="app-contact-type-card__caption app-hmpps-heading-caption-s govuk-!-font-size-16 govuk-!-display-block govuk-!-font-weight-regular">
         {{- params.titleCaption.html | safe | trim if params.titleCaption.html else params.titleCaption.text -}}
       </span>
       {%- endif %}
@@ -31,7 +31,7 @@
   {% endif %}
   {% if params.actions.items.length %}
     {% if params.actions.items.length == 1 %}
-    <div class="govuk-summary-card__actions app-hmpps-generic-card__actions {%- if params.actions.classes %} {{ params.actions.classes }}{% endif %}">
+    <div class="govuk-summary-card__actions app-contact-type-card__actions {%- if params.actions.classes %} {{ params.actions.classes }}{% endif %}">
       {{ _actionLink(params.actions.items[0], params.title) | trim | indent(4) }}
     </div>
     {% else %}
