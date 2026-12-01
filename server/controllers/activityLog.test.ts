@@ -595,25 +595,45 @@ describe('buildContactTypeResults', () => {
     const cards = buildContactTypeResults([activity({ id: '1' }), activity({ id: '2' })])
     expect(cards).toHaveLength(2)
     expect(cards[0]).toEqual({
-      titleCaption: { text: 'Tue 13 Jan 2026' },
+      titleCaption: { text: 'Tue 13 Jan 2026 at 10:00am' },
       title: { text: 'Home visit' },
       actions: { items: [{ href: '#', text: 'Action link 1' }] },
     })
   })
 
-  it('uses "Today" as the caption when the activity started today', () => {
-    const [card] = buildContactTypeResults([activity({ startDateTime: DateTime.local().toISO() })])
-    expect(card.titleCaption.text).toBe('Today')
-  })
+  describe('caption', () => {
+    const at = (daysAgo: number, time: string) =>
+      DateTime.local()
+        .minus({ days: daysAgo })
+        .set({ hour: 0, minute: 0, second: 0, millisecond: 0 })
+        .plus({
+          hours: Number(time.split(':')[0]),
+          minutes: Number(time.split(':')[1]),
+        })
+    const caption = (startDateTime: string, endDateTime?: string) =>
+      buildContactTypeResults([activity({ startDateTime, endDateTime })])[0].titleCaption.text
 
-  it('uses "Yesterday" as the caption when the activity started yesterday', () => {
-    const [card] = buildContactTypeResults([activity({ startDateTime: DateTime.local().minus({ days: 1 }).toISO() })])
-    expect(card.titleCaption.text).toBe('Yesterday')
-  })
+    it('shows the start time only when there is no end date time', () => {
+      expect(caption('2026-11-17T09:00:00', undefined)).toBe('Tue 17 Nov 2026 at 9:00am')
+    })
 
-  it('uses the formatted date when the activity started before yesterday', () => {
-    const [card] = buildContactTypeResults([activity({ startDateTime: DateTime.local().minus({ days: 2 }).toISO() })])
-    expect(card.titleCaption.text).toBe(DateTime.local().minus({ days: 2 }).toFormat('ccc d MMM yyyy'))
+    it('shows the start time only when the end time matches the start time', () => {
+      expect(caption('2026-11-17T09:00:00', '2026-11-17T09:00:30')).toBe('Tue 17 Nov 2026 at 9:00am')
+    })
+
+    it('shows the start and end time when the end time differs from the start time', () => {
+      expect(caption('2026-11-17T15:00:00', '2026-11-17T15:30:00')).toBe('Tue 17 Nov 2026 from 3:00pm to 3:30pm')
+    })
+
+    it('uses "Today" when the activity started today', () => {
+      expect(caption(at(0, '9:00').toISO())).toBe('Today at 9:00am')
+      expect(caption(at(0, '15:00').toISO(), at(0, '15:30').toISO())).toBe('Today from 3:00pm to 3:30pm')
+    })
+
+    it('uses "Yesterday" when the activity started yesterday', () => {
+      expect(caption(at(1, '9:00').toISO())).toBe('Yesterday at 9:00am')
+      expect(caption(at(1, '15:00').toISO(), at(1, '15:30').toISO())).toBe('Yesterday from 3:00pm to 3:30pm')
+    })
   })
 
   it('uses the display name in preference to the type', () => {

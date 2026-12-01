@@ -37,7 +37,7 @@ export const mockActivities = {
 
 export const mockContactTypeCards: ContactTypeCard[] = [
   {
-    titleCaption: { text: 'Thu 22 Dec 2044' },
+    titleCaption: { text: 'Thu 22 Dec 2044 from 9:15am to 9:30am' },
     title: {
       text: 'Phone call',
     },

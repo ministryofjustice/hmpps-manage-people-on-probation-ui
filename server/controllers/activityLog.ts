@@ -1,6 +1,7 @@
 import { v4 } from 'uuid'
 import { auditService } from '@ministryofjustice/hmpps-audit-client'
 import type { ParsedQs } from 'qs'
+import { DateTime } from 'luxon'
 import type { Controller } from '../@types'
 import MasApiClient from '../data/masApiClient'
 import { getPersonActivity, overrideDeliusManagedFlag, groupActivitiesByDate } from '../middleware'
@@ -37,9 +38,22 @@ const buildContactTypeCardTitle = (activity: Activity): string => {
   return toSentenceCase(title)
 }
 
+const formatTime = (date: DateTime): string => date.toFormat('h:mma').toLowerCase()
+
+export const buildContactTypeCaption = ({ startDateTime, endDateTime }: Activity): string => {
+  const dateText = compactActivityLogDate(startDateTime)
+  if (!dateText) return null
+  const start = DateTime.fromISO(startDateTime)
+  const end = endDateTime ? DateTime.fromISO(endDateTime) : null
+  if (!end || !end.isValid || formatTime(end) === formatTime(start)) {
+    return `${dateText} at ${formatTime(start)}`
+  }
+  return `${dateText} from ${formatTime(start)} to ${formatTime(end)}`
+}
+
 export const buildContactTypeResults = (activities: Activity[] = []): ContactTypeCard[] =>
   activities.map(activity => ({
-    titleCaption: { text: compactActivityLogDate(activity.startDateTime) },
+    titleCaption: { text: buildContactTypeCaption(activity) },
     title: { text: buildContactTypeCardTitle(activity) },
     actions: { items: [{ href: '#', text: 'Action link 1' }] },
   }))
