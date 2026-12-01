@@ -8,6 +8,10 @@ import { ACTIVITY_LOG_PAGE_SIZE } from '../properties'
 import { checkIsUpdatableContact } from '../data/model/mpopUpdatableContacts'
 import { mapPersonActivityWithApprovedContactDisplayNames } from '../utils/contactDisplayNames'
 import { isCancelledCheckIn } from '../utils/cancelledCheckIn'
+import { ContactTypeCard } from '../data/model/activityLog'
+import type { Activity } from '../data/model/schedule'
+import { compactActivityLogDate } from '../utils/compactActivityLogDate'
+import { toSentenceCase } from '../utils'
 
 export const getQueryString = (params: ParsedQs): string[] => {
   const queryParams: string[] = []
@@ -23,6 +27,22 @@ export const getQueryString = (params: ParsedQs): string[] => {
   }
   return queryParams
 }
+
+const buildContactTypeCardTitle = (activity: Activity): string => {
+  const name = activity.displayName || activity.type
+  const title =
+    activity.isCancelledCheckIn || !activity.description
+      ? activity.description || name
+      : `${activity.description} - ${name}`
+  return toSentenceCase(title)
+}
+
+export const buildContactTypeResults = (activities: Activity[] = []): ContactTypeCard[] =>
+  activities.map(activity => ({
+    titleCaption: { text: compactActivityLogDate(activity.startDateTime) },
+    title: { text: buildContactTypeCardTitle(activity) },
+    actions: { items: [{ href: '#', text: 'Action link 1' }] },
+  }))
 
 const activityLogController: Controller<
   readonly ['getOrPostActivityLog', 'getActivity', 'redirectToActivityLog'],
@@ -93,6 +113,8 @@ const activityLogController: Controller<
       const baseUrl = req.url.split('?')[0]
 
       const showContactInformationWarning = res.locals.flags?.showContactInformationWarning === true
+      const showContactCards = res.locals.flags?.enableContactCardDesign20261126Squad3 === true
+
       return res.render('pages/contact-log', {
         personActivity,
         crn,
@@ -108,6 +130,7 @@ const activityLogController: Controller<
         errorMessages: req.session.errorMessages,
         groupedActivities: groupActivitiesByDate(personActivity.activities)(req, res),
         showContactInformationWarning,
+        ...(showContactCards && { contactTypeResults: buildContactTypeResults(personActivity.activities) }),
       })
     }
   },

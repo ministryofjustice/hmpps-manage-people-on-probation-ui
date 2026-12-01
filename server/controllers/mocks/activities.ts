@@ -1,4 +1,4 @@
-import { PersonActivity } from '../../data/model/activityLog'
+import { PersonActivity, ContactTypeCard } from '../../data/model/activityLog'
 
 export const mockActivities = {
   size: 10,
@@ -34,3 +34,15 @@ export const mockActivities = {
     },
   ],
 } as unknown as PersonActivity
+
+export const mockContactTypeCards: ContactTypeCard[] = [
+  {
+    titleCaption: { text: 'Thu 22 Dec 2044' },
+    title: {
+      text: 'Phone call',
+    },
+    actions: {
+      items: [{ href: '#', text: 'Action link 1' }],
+    },
+  },
+]

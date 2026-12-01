@@ -1,11 +1,20 @@
 import httpMocks from 'node-mocks-http'
 import { v4 as uuidv4 } from 'uuid'
+import { DateTime } from 'luxon'
 import controllers from '.'
+import { buildContactTypeResults } from './activityLog'
+import type { Activity } from '../data/model/schedule'
 import HmppsAuthClient from '../data/hmppsAuthClient'
 import MasApiClient from '../data/masApiClient'
 import TokenStore from '../data/tokenStore/redisTokenStore'
 import TierApiClient from '../data/tierApiClient'
-import { mockTierCalculation, mockActivities, mockAppResponse, mockPersonAppointment } from './mocks'
+import {
+  mockTierCalculation,
+  mockActivities,
+  mockAppResponse,
+  mockPersonAppointment,
+  mockContactTypeCards,
+} from './mocks'
 import { checkAuditMessage } from './testutils'
 import { MpopUpdatableContacts } from '../data/model/mpopUpdatableContacts'
 
@@ -102,6 +111,7 @@ describe('/controllers/activityLogController', () => {
     beforeEach(async () => {
       await controllers.activityLog.getOrPostActivityLog(hmppsAuthClient)(req, res)
     })
+
     it('should set res.locals.compactView to true', async () => {
       await controllers.activityLog.getOrPostActivityLog(hmppsAuthClient)(reqCompact, res)
       expect(res.locals.compactView).toEqual(true)
@@ -123,6 +133,26 @@ describe('/controllers/activityLogController', () => {
       }
       expect(getPersonActivitySpy).toHaveBeenCalledWith(crn, expectedBody, req.query.page, '25', {})
       expect(getCalculationDetailsSpy).toHaveBeenCalledWith(crn)
+    })
+
+    describe('when enableContactCardDesign20261126Squad3 flag is enabled', () => {
+      beforeEach(() => {
+        res.locals.flags.enableContactCardDesign20261126Squad3 = true
+      })
+
+      afterEach(() => {
+        delete res.locals.flags.enableContactCardDesign20261126Squad3
+      })
+
+      it('should include contactTypeResults in the render context', async () => {
+        await controllers.activityLog.getOrPostActivityLog(hmppsAuthClient)(req, res)
+        expect(renderSpy).toHaveBeenCalledWith(
+          'pages/contact-log',
+          expect.objectContaining({
+            contactTypeResults: mockContactTypeCards,
+          }),
+        )
+      })
     })
 
     it('should render the contact-log page', () => {
@@ -545,5 +575,69 @@ describe('/controllers/activityLogController', () => {
 
       expect(redirectSpy).toHaveBeenCalledWith(`/case/${crn}/activity-log`)
     })
+  })
+})
+
+describe('buildContactTypeResults', () => {
+  const activity = (overrides: Partial<Activity> = {}): Activity => ({
+    id: '1',
+    type: 'Home visit',
+    startDateTime: '2026-01-13T10:00:00Z',
+    ...overrides,
+  })
+
+  it('returns an empty array when there are no activities', () => {
+    expect(buildContactTypeResults([])).toEqual([])
+    expect(buildContactTypeResults()).toEqual([])
+  })
+
+  it('returns one card per activity with the date caption and placeholder action', () => {
+    const cards = buildContactTypeResults([activity({ id: '1' }), activity({ id: '2' })])
+    expect(cards).toHaveLength(2)
+    expect(cards[0]).toEqual({
+      titleCaption: { text: 'Tue 13 Jan 2026' },
+      title: { text: 'Home visit' },
+      actions: { items: [{ href: '#', text: 'Action link 1' }] },
+    })
+  })
+
+  it('uses "Today" as the caption when the activity started today', () => {
+    const [card] = buildContactTypeResults([activity({ startDateTime: DateTime.local().toISO() })])
+    expect(card.titleCaption.text).toBe('Today')
+  })
+
+  it('uses "Yesterday" as the caption when the activity started yesterday', () => {
+    const [card] = buildContactTypeResults([activity({ startDateTime: DateTime.local().minus({ days: 1 }).toISO() })])
+    expect(card.titleCaption.text).toBe('Yesterday')
+  })
+
+  it('uses the formatted date when the activity started before yesterday', () => {
+    const [card] = buildContactTypeResults([activity({ startDateTime: DateTime.local().minus({ days: 2 }).toISO() })])
+    expect(card.titleCaption.text).toBe(DateTime.local().minus({ days: 2 }).toFormat('ccc d MMM yyyy'))
+  })
+
+  it('uses the display name in preference to the type', () => {
+    const [card] = buildContactTypeResults([activity({ displayName: 'office visit' })])
+    expect(card.title.text).toBe('Office visit')
+  })
+
+  it('prefixes the description to the display name or type', () => {
+    const cards = buildContactTypeResults([
+      activity({ description: 'Planned', displayName: 'office visit' }),
+      activity({ description: 'Planned' }),
+    ])
+    expect(cards[0].title.text).toBe('Planned - office visit')
+    expect(cards[1].title.text).toBe('Planned - home visit')
+  })
+
+  it('uses only the description for a cancelled check in', () => {
+    const [card] = buildContactTypeResults([
+      activity({
+        description: 'Online check in cancelled',
+        type: 'Online probation check in',
+        isCancelledCheckIn: true,
+      }),
+    ])
+    expect(card.title.text).toBe('Online check in cancelled')
   })
 })

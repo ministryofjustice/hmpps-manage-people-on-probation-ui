@@ -84,7 +84,10 @@ describe('Contact log page', () => {
   })
   describe('when feature flag enableContactCardDesign20261126Squad3 is enabled', () => {
     it('should render the contact log list in the new design', () => {
-      const $ = render({ flags: { enableContactCardDesign20261126Squad3: true } })
+      const $ = render({
+        flags: { enableContactCardDesign20261126Squad3: true },
+        contactTypeResults: [{ title: { text: 'Appointment' }, actions: { items: [{ href: '#', text: 'Action' }] } }],
+      })
 
       expect($('.app-contact-type-card').length).toBeGreaterThanOrEqual(1)
       expect($('.contact-log-compact')).toHaveLength(0)
