@@ -2,8 +2,24 @@
 {% from "govuk/components/back-link/macro.njk" import govukBackLink %}
 {% from "../_components/case-search-old/macro.njk" import caseSearchOld %}
 
-{% set pageTitle = makePageTitle({ pageHeading: "Search" }) %}
+{% set hideUserNavigation = true %}
+{% set pageTitle = makePageTitle({ pageHeading: "Case Search" }) %}
 {% set mainClasses = "app-container govuk-body" %}
+
+{% block beforeContent %}
+    {{ govukBreadcrumbs({
+        items: [
+        {
+            text: "Home",
+            href: "/"
+        },
+        {
+            text: "Case",
+            attributes: { "data-ai-id": "breadcrumbSearchLink" }
+        }
+        ]
+    }) }}
+{% endblock %}
 
 {% block content %}
     {{ caseSearchOld({

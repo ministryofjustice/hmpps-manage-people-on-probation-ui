@@ -20,6 +20,7 @@ import whatsNewController from './whatsNewController'
 import appointmentOutcomesController from './appointmentOutcomes'
 import footerController from './footerController'
 import enforcementContactsController from './enforcementAction'
+import practitionerController from './practitioner'
 
 export default {
   caseload: caseloadController,
@@ -44,4 +45,5 @@ export default {
   alerts: alertsController,
   appointmentOutcomes: appointmentOutcomesController,
   enforcementActions: enforcementContactsController,
+  practitioner: practitionerController,
 }

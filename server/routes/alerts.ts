@@ -7,12 +7,12 @@ import { getUserAlertsCount } from '../middleware/getUserAlertsCount'
 
 export default function alertsRoutes(router: Router, { hmppsAuthClient }: Services) {
   const get = (path: string | string[], handler: Route<void>) => router.get(path, asyncMiddleware(handler))
-  get('/alerts', controllers.alerts.getAlerts(hmppsAuthClient))
+  get('/practitioner/:username/alerts', controllers.alerts.getAlerts(hmppsAuthClient))
   router.post(
-    '/alerts',
+    '/practitioner/:username/alerts',
     controllers.alerts.clearSelectedAlerts(hmppsAuthClient),
     getUserAlertsCount(hmppsAuthClient),
     controllers.alerts.getAlerts(hmppsAuthClient),
   )
-  get('/alerts/:contactId/note/:noteId', controllers.alerts.getAlertNote(hmppsAuthClient))
+  get('/practitioner/:username/alerts/:contactId/note/:noteId', controllers.alerts.getAlertNote(hmppsAuthClient))
 }

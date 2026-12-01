@@ -38,6 +38,7 @@ interface Params {
   pagination?: Pagination
   sortedBy: string
   risksErrors: ErrorSummaryItem[]
+  practitionerUsername?: string
 }
 
 const responseIsError = (response: RiskSummary | PersonRiskFlags): response is RestClientError => {
@@ -124,6 +125,7 @@ const alertsController: Controller<readonly ['getAlerts', 'getAlertNote', 'clear
     return async function getAlerts(req, res) {
       const { user } = res.locals
       const { back } = req.query as Record<string, string>
+      const practitionerUsername = req.params?.username as string
       const url = encodeURIComponent(req.url)
       const pageNum: number = req.query.page ? Number.parseInt(req.query.page as string, 10) : 1
 
@@ -134,6 +136,7 @@ const alertsController: Controller<readonly ['getAlerts', 'getAlertNote', 'clear
       const masClient = new MasApiClient(token)
       await sendAuditMessage(res, 'VIEW_MAS_ALERT', user.username, SubjectType.USER)
 
+      // api should use NAME
       const alertsData: UserAlerts = await masClient.getUserAlerts(
         pageNum - 1,
         sortName.toUpperCase(),
@@ -162,6 +165,7 @@ const alertsController: Controller<readonly ['getAlerts', 'getAlertNote', 'clear
         pagination,
         sortedBy,
         risksErrors: null,
+        practitionerUsername,
       }
       if (res.locals?.flags?.enableNDeliusRoshAlertsPage) {
         ;({ riskRoshScoreMap, risksErrors } = await getRiskRoshScoreMap(alertsData.content, masClient))
@@ -171,7 +175,7 @@ const alertsController: Controller<readonly ['getAlerts', 'getAlertNote', 'clear
         params.crnToRiskWidgetMap = crnToRiskWidgetMap
       }
       params.risksErrors = risksErrors
-      res.render('pages/alerts', params)
+      res.render('pages/practitioner/alerts', params)
     }
   },
 
@@ -179,6 +183,7 @@ const alertsController: Controller<readonly ['getAlerts', 'getAlertNote', 'clear
     return async function getAlertNote(req, res) {
       const { contactId, noteId } = req.params as Record<string, string>
       const { back } = req.query as Record<string, string>
+      const practitionerUsername = req.params?.username as string
       const sortedBy = req.query.sortBy ? (req.query.sortBy as string) : 'date_and_time.desc'
       const url = encodeURIComponent(req.url)
       const queryString = req.url.split('?')[1]
@@ -186,6 +191,7 @@ const alertsController: Controller<readonly ['getAlerts', 'getAlertNote', 'clear
       const token = await hmppsAuthClient.getSystemClientToken(res.locals.user.username)
       const masClient = new MasApiClient(token)
       await sendAuditMessage(res, 'VIEW_MAS_ALERT_NOTE', res.locals.user.username, SubjectType.USER)
+      // api should use NAME
       const alertNote: UserAlertsContent = await masClient.getUserAlertNote(contactId, noteId)
       const alertsData: UserAlertsBase = { content: [alertNote] }
 
@@ -202,6 +208,7 @@ const alertsController: Controller<readonly ['getAlerts', 'getAlertNote', 'clear
         alertsData,
         sortedBy,
         risksErrors: null,
+        practitionerUsername,
       }
 
       if (res.locals?.flags?.enableNDeliusRoshAlertsPage) {
@@ -212,7 +219,7 @@ const alertsController: Controller<readonly ['getAlerts', 'getAlertNote', 'clear
         params.crnToRiskWidgetMap = crnToRiskWidgetMap
       }
       params.risksErrors = risksErrors
-      res.render('pages/alerts', params)
+      res.render('pages/practitioner/alerts', params)
     }
   },
 
@@ -220,6 +227,7 @@ const alertsController: Controller<readonly ['getAlerts', 'getAlertNote', 'clear
     return async function clearSelectedAlerts(req, res, next) {
       const { user } = res.locals
       const { selectedAlerts } = req.body
+      const practitionerUsername = req.params?.username as string
       await sendAuditMessage(res, 'EDIT_MAS_CLEAR_ALERT', res.locals.user.username, SubjectType.USER)
 
       if (!selectedAlerts || selectedAlerts.length === 0) {
@@ -235,6 +243,7 @@ const alertsController: Controller<readonly ['getAlerts', 'getAlertNote', 'clear
       const token = await hmppsAuthClient.getSystemClientToken(user.username)
       const masClient = new MasApiClient(token)
 
+      // api should use NAME
       await masClient.clearAlerts(alertIds)
       const alertCount = alertIds.length
       res.locals.alertsCleared = {
@@ -242,7 +251,7 @@ const alertsController: Controller<readonly ['getAlerts', 'getAlertNote', 'clear
         message: `You've cleared ${alertCount} ${alertCount > 1 ? 'alerts' : 'alert'}.`,
       }
       delete req.query.page
-      req.url = '/alerts'
+      req.url = `/practitioner/${practitionerUsername}/alerts`
       return next()
     }
   },

@@ -23,5 +23,9 @@
     </form>
 </search>
 <p>
-    <a class="govuk-link govuk-link--no-visited-state" href="/case">View your cases</a>
+    {% if not isPractitioner %}
+        <a class="govuk-link govuk-link--no-visited-state" href="'/practitioner/' + practitionerUsername + '/caselist'">View {{practitionerUsername}} cases</a>
+    {% else %}
+        <a class="govuk-link govuk-link--no-visited-state" href="/case">View your cases</a>
+    {% endif %}
 </p>

@@ -2,7 +2,7 @@
   "mappings": [
     {
       "request": {
-        "urlPathPattern": "/mas/user/USER1/schedule/upcoming",
+        "urlPathPattern": "/mas/user/.*/schedule/upcoming",
         "method": "GET"
       },
       "response": {
@@ -148,7 +148,7 @@
     },
     {
       "request": {
-        "urlPathPattern": "/mas/user/USER1/schedule/no-outcome",
+        "urlPathPattern": "/mas/user/.*/schedule/no-outcome",
         "method": "GET"
       },
       "response": {
@@ -294,7 +294,7 @@
     },
     {
       "request": {
-        "urlPathPattern": "/mas/user/USER1/schedule/upcoming",
+        "urlPathPattern": "/mas/user/.*/schedule/upcoming",
         "method": "GET",
         "queryParameters": {
           "page": {
@@ -454,7 +454,7 @@
     },
     {
       "request": {
-        "urlPathPattern": "/mas/user/USER1/schedule/no-outcome",
+        "urlPathPattern": "/mas/user/.*/schedule/no-outcome",
         "method": "GET",
         "queryParameters": {
           "page": {
@@ -614,7 +614,7 @@
     },
     {
       "request": {
-        "urlPathPattern": "/mas/v2/user/USER1/schedule/upcoming",
+        "urlPathPattern": "/mas/v2/user/.*/schedule/upcoming",
         "method": "GET"
       },
       "response": {
@@ -760,7 +760,7 @@
     },
     {
       "request": {
-        "urlPathPattern": "/mas/v2/user/USER1/schedule/no-outcome",
+        "urlPathPattern": "/mas/v2/user/.*/schedule/no-outcome",
         "method": "GET"
       },
       "response": {
@@ -906,7 +906,7 @@
     },
     {
       "request": {
-        "urlPathPattern": "/mas/v2/user/USER1/schedule/upcoming",
+        "urlPathPattern": "/mas/v2/user/.*/schedule/upcoming",
         "method": "GET",
         "queryParameters": {
           "page": {
@@ -1066,7 +1066,7 @@
     },
     {
       "request": {
-        "urlPathPattern": "/mas/v2/user/USER1/schedule/no-outcome",
+        "urlPathPattern": "/mas/v2/user/.*/schedule/no-outcome",
         "method": "GET",
         "queryParameters": {
           "page": {
@@ -1226,7 +1226,7 @@
     },
     {
       "request": {
-        "urlPathPattern": "/mas/v2/user/USER1/appointments",
+        "urlPathPattern": "/mas/v2/user/.*/appointments",
         "method": "GET"
       },
       "response": {
