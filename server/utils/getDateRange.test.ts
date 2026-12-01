@@ -1,5 +1,5 @@
 import { DateTime, Settings } from 'luxon'
-import { getNewDateRange, getDateRange } from './getDateRange'
+import { getNewDateRange, getDateRange, NewRangeType, RangeType } from './getDateRange'
 
 const mockNow = (iso: string) => {
   const dt = DateTime.fromISO(iso, { zone: 'utc' })
@@ -76,6 +76,14 @@ describe('getNewDateRange', () => {
       expect(result).toEqual({})
     })
 
+    it('does not throw error during transition', () => {
+      mockNow('2026-04-27T10:00:00Z')
+
+      const result = getNewDateRange('PAST_TWO_YEARS' as NewRangeType)
+
+      expect(result).toEqual({})
+    })
+
     it('throws error for unsupported range type', () => {
       mockNow('2026-04-27T10:00:00Z')
 
@@ -145,6 +153,14 @@ describe('getDateRange', () => {
       mockNow('2026-01-15T23:30:00Z')
 
       const result = getDateRange('ALL')
+
+      expect(result).toEqual({})
+    })
+
+    it('does not throw error during transition', () => {
+      mockNow('2026-04-27T10:00:00Z')
+
+      const result = getDateRange('PAST_THREE_MONTHS' as RangeType)
 
       expect(result).toEqual({})
     })

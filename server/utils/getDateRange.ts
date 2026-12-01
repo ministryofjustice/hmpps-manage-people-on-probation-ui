@@ -25,6 +25,12 @@ export const getDateRange = (type: RangeType): { fromDate?: string; toDate?: str
     case 'ALL':
       return {}
 
+    case 'PAST_THREE_MONTHS' as RangeType:
+      return {}
+
+    case 'OLDER_THAN_THREE_MONTHS' as RangeType:
+      return {}
+
     default: {
       throw new Error(`Unhandled range type: ${type}`)
     }
@@ -54,6 +60,12 @@ export const getNewDateRange = (type: NewRangeType): { fromDate?: string; toDate
       }
 
     case 'ALL':
+      return {}
+
+    case 'PAST_TWO_YEARS' as NewRangeType:
+      return {}
+
+    case 'OLDER_THAN_TWO_YEARS' as NewRangeType:
       return {}
 
     default: {
