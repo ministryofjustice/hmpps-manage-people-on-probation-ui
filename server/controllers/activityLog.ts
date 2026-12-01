@@ -12,7 +12,9 @@ import { isCancelledCheckIn } from '../utils/cancelledCheckIn'
 import { ContactTypeCard } from '../data/model/activityLog'
 import type { Activity } from '../data/model/schedule'
 import { compactActivityLogDate } from '../utils/compactActivityLogDate'
-import { toSentenceCase } from '../utils'
+import { isInThePast, toSentenceCase } from '../utils'
+import { deepLinkContactTypes, deliusDeepLinkUrl } from '../utils/deliusDeepLinkUrl'
+import type { ContactTypeAction } from '../data/model/activityLog'
 
 export const getQueryString = (params: ParsedQs): string[] => {
   const queryParams: string[] = []
@@ -51,11 +53,121 @@ export const buildContactTypeCaption = ({ startDateTime, endDateTime }: Activity
   return `${dateText} from ${formatTime(start)} to ${formatTime(end)}`
 }
 
-export const buildContactTypeResults = (activities: Activity[] = []): ContactTypeCard[] =>
+export const buildContactTypeActions = (activity: Activity, crn: string, url: string): ContactTypeAction[] => {
+  const isMpopManageableAppointment = activity.isAppointment && !activity.deliusManaged && !activity.isCancelledCheckIn
+
+  let link = `/case/${crn}/activity/${activity.id}?back=${url}`
+  if (isMpopManageableAppointment) {
+    link = `/case/${crn}/appointments/appointment/${activity.id}/manage?back=${url}`
+  } else if (activity.esupervisionId && !activity.isCancelledCheckIn) {
+    link = `/case/${crn}/appointments/${activity.esupervisionId}/check-in/update?back=${url}`
+  }
+
+  const name = activity.displayName || activity.type
+
+  if (activity.isCancelledCheckIn) {
+    return [
+      {
+        href: link,
+        text: 'View',
+        attributes: { 'data-qa': 'view-link' },
+      },
+    ]
+  }
+
+  if (activity.esupervisionId) {
+    return [
+      {
+        href: link,
+        text: 'Manage',
+        visuallyHiddenText: name,
+        attributes: { 'data-qa': 'esup-manage-link' },
+      },
+    ]
+  }
+
+  const shouldPromptToRecordAnOutcome =
+    !activity.isUpdatableContact &&
+    activity.hasOutcome === false &&
+    isInThePast(activity.startDateTime) &&
+    activity.editable
+
+  if (shouldPromptToRecordAnOutcome) {
+    if (activity.esupervisionId) {
+      return [
+        {
+          href: `/case/${crn}/appointments/${activity.esupervisionId}/check-in/update?back=${url}`,
+          text: 'Update',
+          attributes: { 'data-qa': 'update-link' },
+        },
+      ]
+    }
+
+    if (activity.deliusManaged) {
+      return [
+        {
+          href: link,
+          text: 'View',
+          attributes: { 'data-qa': 'view-link', rel: 'noopener noreferrer' },
+        },
+        buildManageOnDeliusAction(activity, crn, name),
+      ]
+    }
+
+    return [
+      {
+        href: `/case/${crn}/appointments/appointment/${activity.id}/manage?back=${url}`,
+        text: 'Manage',
+        attributes: { 'data-qa': 'manage-link' },
+      },
+    ]
+  }
+
+  const isMpopManageableType = activity.isUpdatableContact || isMpopManageableAppointment
+  const actions: ContactTypeAction[] = [
+    {
+      href: link,
+      text: activity.editable && isMpopManageableType ? 'Manage' : 'View',
+      visuallyHiddenText: name,
+      attributes: { 'data-qa': 'view-link', rel: 'noopener noreferrer' },
+    },
+  ]
+  if (activity.editable && !isMpopManageableType) {
+    actions.push(buildManageOnDeliusAction(activity, crn, name))
+  }
+  return actions
+}
+
+const buildManageOnDeliusAction = (activity: Activity, crn: string, name: string): ContactTypeAction => {
+  let href: string
+  if (deepLinkContactTypes.includes(activity.type) && activity.eventNumber) {
+    const component = activity.type === 'CP/UPW - Appointment/Attendance (NS)' ? 'UPWWorksheet' : 'DrugHistory'
+    href = deliusDeepLinkUrl(component, crn, activity.eventNumber)
+  } else {
+    href = deliusDeepLinkUrl('UpdateContact', crn, activity.id)
+  }
+
+  return {
+    href,
+    text: 'Manage on NDelius',
+    visuallyHiddenText: `${name} (opens in new tab)`,
+    attributes: {
+      'data-qa': 'manage-on-delius-link',
+      target: '_blank',
+      rel: 'external noopener noreferrer',
+    },
+  }
+}
+
+export const buildContactTypeResults = (
+  activities: Activity[] = [],
+  crn: string = '',
+  url: string = '',
+): ContactTypeCard[] =>
   activities.map(activity => ({
     titleCaption: { text: buildContactTypeCaption(activity) },
     title: { text: buildContactTypeCardTitle(activity) },
-    actions: { items: [{ href: '#', text: 'Action link 1' }] },
+    actions: { items: buildContactTypeActions(activity, crn, url) },
   }))
 
 const activityLogController: Controller<
@@ -144,7 +256,9 @@ const activityLogController: Controller<
         errorMessages: req.session.errorMessages,
         groupedActivities: groupActivitiesByDate(personActivity.activities)(req, res),
         showContactInformationWarning,
-        ...(showContactCards && { contactTypeResults: buildContactTypeResults(personActivity.activities) }),
+        ...(showContactCards && {
+          contactTypeResults: buildContactTypeResults(personActivity.activities, crn, encodeURIComponent(req.url)),
+        }),
       })
     }
   },

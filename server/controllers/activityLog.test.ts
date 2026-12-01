@@ -2,7 +2,7 @@ import httpMocks from 'node-mocks-http'
 import { v4 as uuidv4 } from 'uuid'
 import { DateTime } from 'luxon'
 import controllers from '.'
-import { buildContactTypeResults } from './activityLog'
+import { buildContactTypeActions, buildContactTypeResults } from './activityLog'
 import type { Activity } from '../data/model/schedule'
 import HmppsAuthClient from '../data/hmppsAuthClient'
 import MasApiClient from '../data/masApiClient'
@@ -591,14 +591,105 @@ describe('buildContactTypeResults', () => {
     expect(buildContactTypeResults()).toEqual([])
   })
 
-  it('returns one card per activity with the date caption and placeholder action', () => {
+  it('returns one card per activity with the date caption and activity action', () => {
     const cards = buildContactTypeResults([activity({ id: '1' }), activity({ id: '2' })])
     expect(cards).toHaveLength(2)
     expect(cards[0]).toEqual({
       titleCaption: { text: 'Tue 13 Jan 2026 at 10:00am' },
       title: { text: 'Home visit' },
-      actions: { items: [{ href: '#', text: 'Action link 1' }] },
+      actions: {
+        items: [
+          {
+            href: '/case//activity/1?back=',
+            text: 'View',
+            visuallyHiddenText: 'Home visit',
+            attributes: { 'data-qa': 'view-link', rel: 'noopener noreferrer' },
+          },
+        ],
+      },
     })
+  })
+
+  it('builds cancelled check-in, e-supervision, and MPOP appointment actions', () => {
+    expect(
+      buildContactTypeActions(
+        activity({ id: '1', isCancelledCheckIn: true, description: 'Online check in cancelled' }),
+        'X000001',
+        'activity-log',
+      )[0],
+    ).toMatchObject({
+      text: 'View',
+      attributes: { 'data-qa': 'view-link' },
+    })
+
+    expect(
+      buildContactTypeActions(
+        activity({ id: '2', esupervisionId: 'check-in-id', displayName: 'Online check in' }),
+        'X000001',
+        'activity-log',
+      )[0],
+    ).toEqual({
+      href: '/case/X000001/appointments/check-in-id/check-in/update?back=activity-log',
+      text: 'Manage',
+      visuallyHiddenText: 'Online check in',
+      attributes: { 'data-qa': 'esup-manage-link' },
+    })
+
+    expect(
+      buildContactTypeActions(
+        activity({ id: '3', isAppointment: true, deliusManaged: false }),
+        'X000001',
+        'activity-log',
+      )[0].href,
+    ).toBe('/case/X000001/appointments/appointment/3/manage?back=activity-log')
+  })
+
+  it('builds editable and NDelius actions', () => {
+    const actions = buildContactTypeActions(
+      activity({
+        id: '4',
+        editable: true,
+        deliusManaged: true,
+        type: 'CP/UPW - Appointment/Attendance (NS)',
+        eventNumber: '123',
+      }),
+      'X000001',
+      'activity-log',
+    )
+
+    expect(actions).toHaveLength(2)
+    expect(actions[0].text).toBe('View')
+    expect(actions[1]).toMatchObject({
+      text: 'Manage on NDelius',
+      attributes: {
+        'data-qa': 'manage-on-delius-link',
+        target: '_blank',
+        rel: 'external noopener noreferrer',
+      },
+    })
+    expect(actions[1].href).toContain('component=UPWWorksheet')
+    expect(actions[1].href).toContain('EventNumber=123')
+  })
+
+  it('uses View and does not prompt for a non-editable past contact', () => {
+    const actions = buildContactTypeActions(
+      activity({
+        id: '5',
+        displayName: 'Office visit',
+        startDateTime: '2020-01-13T10:00:00Z',
+        hasOutcome: false,
+        editable: false,
+      }),
+      'X000001',
+      'activity-log',
+    )
+
+    expect(actions).toEqual([
+      expect.objectContaining({
+        href: '/case/X000001/activity/5?back=activity-log',
+        text: 'View',
+      }),
+    ])
   })
 
   describe('caption', () => {

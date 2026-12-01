@@ -42,7 +42,14 @@ export const mockContactTypeCards: ContactTypeCard[] = [
       text: 'Phone call',
     },
     actions: {
-      items: [{ href: '#', text: 'Action link 1' }],
+      items: [
+        {
+          href: '/case/X000001/activity/11?back=',
+          text: 'View',
+          visuallyHiddenText: 'Phone call',
+          attributes: { 'data-qa': 'view-link', rel: 'noopener noreferrer' },
+        },
+      ],
     },
   },
 ]

@@ -18,6 +18,15 @@ export interface ContactTypeCard {
     text: string
   }
   actions?: {
-    items: { href: string; text: string }[]
+    items: ContactTypeAction[]
   }
+}
+
+export interface ContactTypeAction {
+  href: string
+  text?: string
+  html?: string
+  classes?: string
+  visuallyHiddenText?: string
+  attributes?: Record<string, string>
 }
