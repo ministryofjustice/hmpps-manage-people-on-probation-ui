@@ -1,0 +1,56 @@
+{% extends "../../../partials/layout.njk" %}
+{% set mainClasses = "app-container govuk-body" %}
+
+{% set title = 'Caseload' %}
+{% set pageTitle = makePageTitle({pageHeading: title}) %}
+
+
+{% set hideUserNavigation = true %}
+{% set mainClasses = "app-container govuk-body" %}
+
+{% block beforeContent %}
+    {{ govukBreadcrumbs({
+        items: [
+        {
+            text: "Home",
+            href: "/"
+        },
+        {
+        text: "Practitioner",
+        href: "/search/practitioner",
+        attributes: { "data-ai-id": "breadcrumbSearchLink" }
+        },
+        {
+            text: practitionerUsername,
+            href: '/practitioner/' + practitionerUsername
+        },
+        {
+            text: "Caseload"
+        }
+        ]
+    }) }}
+{% endblock %}
+
+{% block header %}
+  {% include "../../../partials/prob_fe_header.njk" %}
+  {% include "../../../partials/_user_navigation_practitioner.njk" %}
+  {% block banner %}{% endblock %}
+{% endblock %}
+
+{% block content %}
+{% if currentSectionName %}
+    <h1 class="govuk-heading-l govuk-!-margin-bottom-7" data-qa="pageHeading">{{ currentSectionName }}</h1>
+{% endif %}
+{% if risks.errors.length > 0 %}
+    <span data-qa="riskErrors">{{ govukErrorSummary({ titleText: "There is a problem", errorList: risks.errors }) }}</span>
+{% endif %}
+ <div class="govuk-grid-row">
+    <div class="govuk-grid-column-full">
+      <h1 class="govuk-heading-l" data-qa="pageHeading">
+        {{ title }}
+      </h1>
+      {% block pageContent %}{% endblock %}
+    </div>
+  </div>
+
+{% endblock %}

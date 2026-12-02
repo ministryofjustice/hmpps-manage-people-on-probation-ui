@@ -11,9 +11,13 @@
 {% block beforeContent %}
   {{ govukBreadcrumbs({
       items: [
+       {
+            text: "Home",
+            href: "/"
+        },
         {
-          text: "Cases",
-          href: "/case"
+          text: "Case",
+          href: "/search/case"
         },
         {
           text: headerPersonName.forename + ' ' + headerPersonName.surname,

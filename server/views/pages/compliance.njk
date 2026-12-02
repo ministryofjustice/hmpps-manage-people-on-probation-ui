@@ -1,7 +1,7 @@
 {% extends "../partials/case.njk" %}
 {% from "govuk/components/notification-banner/macro.njk" import govukNotificationBanner %}
 {% set pageTitle = makePageTitle({pageHeading: "Compliance"}) %}
-{% set currentSectionName = 'Compliance' if flags.enableCompliancePage else 
+{% set currentSectionName = 'Compliance' if flags.enableCompliancePage else
   'Sorry, the Compliance page is unavailable' %}
 {% set currentNavSection = 'compliance' %}
 {% set headerCRN = personCompliance.personSummary.crn %}
@@ -11,9 +11,13 @@
 {% block beforeContent %}
   {{ govukBreadcrumbs({
   items: [
+       {
+            text: "Home",
+            href: "/"
+        },
         {
-          text: "Cases",
-          href: "/case"
+          text: "Case",
+          href: "/search/case"
         },
         {
           text: headerPersonName.forename + ' ' + headerPersonName.surname,

@@ -14,11 +14,22 @@ export default function practitionerRoutes(router: Router, { hmppsAuthClient }: 
 
   post('/practitioner/:username/caselist', controllers.practitioner.postPractitionerCaseload(hmppsAuthClient))
 
-  //   get('/practitioner/:username/appointments/upcoming', controllers.practitioner.getPractitionerSchedule(hmppsAuthClient))
+  get(
+    '/practitioner/:username/appointments/upcoming',
+    controllers.practitioner.getPractitionerSchedule(hmppsAuthClient),
+  )
 
-  //   get('/practitioner/:username/appointments/no-outcome', controllers.practitioner.getPractitionerSchedule(hmppsAuthClient))
+  get(
+    '/practitioner/:username/appointments/no-outcome',
+    controllers.practitioner.getPractitionerSchedule(hmppsAuthClient),
+  )
 
-  //   post('/practitioner/:username/appointments/no-outcome', controllers.practitioner.postOutcomesAppointmentsFilter())
+  post('/practitioner/:username/appointments/no-outcome', controllers.practitioner.postOutcomesAppointmentsFilter())
+
+  get(
+    '/practitioner/:username/appointments/enforcement-actions',
+    controllers.practitioner.getPractitionerEnforcementContacts(hmppsAuthClient),
+  )
 
   get('/recent-cases', controllers.caseload.getRecentCases(hmppsAuthClient))
 

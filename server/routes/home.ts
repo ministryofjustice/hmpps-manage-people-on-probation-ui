@@ -7,8 +7,6 @@ import controllers from '../controllers'
 export default function homeRoutes(router: Router, { hmppsAuthClient }: Services) {
   const get = (path: string | string[], handler: Route<void>) => router.get(path, asyncMiddleware(handler))
 
-  // get('/', controllers.home.getHome(hmppsAuthClient))
-
   get('/login', controllers.home.getLogin(hmppsAuthClient))
 
   get('/', controllers.home.getPlatformHome(hmppsAuthClient))

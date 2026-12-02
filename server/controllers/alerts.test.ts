@@ -7,14 +7,13 @@ import HmppsAuthClient from '../data/hmppsAuthClient'
 import TokenStore from '../data/tokenStore/redisTokenStore'
 import ArnsApiClient from '../data/arnsApiClient'
 import { mockAppResponse } from './mocks'
-import { mockClearAlertsSuccess, defaultUser } from './mocks/alerts'
+import { defaultUser } from './mocks/alerts'
 // import { apiErrors } from '../properties'
 // import { UserAlerts } from '../models/Alerts'
 // import logger from '../../logger'
 import { checkSendAuditMessage } from './testutils'
 import { SubjectType } from '../middleware/sendAuditMessage'
-import { Mappa, Opd, PersonRiskFlags, RiskFlag } from '../data/model/risk'
-import { PersonSummary } from '../data/model/personalDetails'
+// import { RiskFlag } from '../data/model/risk'
 import { toRoshWidget } from '../utils'
 // import { RiskRoshScoreMap } from './alerts'
 // import { ErrorSummary } from '../data/model/common'
@@ -86,83 +85,83 @@ const mockUserAlertsWithCrn = {
   size: 10,
 }
 
-const mockRiskFlags: RiskFlag[] = [
-  {
-    id: 2500794874,
-    description: 'Risk to Children',
-    level: 'HIGH',
-    riskNotes: [],
-    nextReviewDate: '2026-09-09',
-    mostRecentReviewDate: '2026-06-09',
-    createdDate: '2025-03-04',
-    createdBy: { forename: 'Assessment Summary', surname: 'Service' },
-    removed: false,
-    removalHistory: [],
-  },
-  {
-    id: 2500794878,
-    description: 'Risk to Staff',
-    level: 'HIGH',
-    riskNotes: [],
-    nextReviewDate: '2026-12-09',
-    mostRecentReviewDate: '2026-06-09',
-    createdDate: '2025-03-04',
-    createdBy: { forename: 'Assessment Summary', surname: 'Service' },
-    removed: false,
-    removalHistory: [],
-  },
-  {
-    id: 2500729791,
-    description: 'Medium RoSH',
-    level: 'MEDIUM',
-    riskNotes: [],
-    nextReviewDate: '2025-03-24',
-    createdDate: '2024-09-24',
-    createdBy: { forename: 'Assessment Summary', surname: 'Service' },
-    removed: false,
-    removalHistory: [],
-  },
-  {
-    id: 2500794875,
-    description: 'Risk to Known Adult',
-    level: 'MEDIUM',
-    nextReviewDate: '2026-12-09',
-    mostRecentReviewDate: '2026-06-09',
-    createdDate: '2025-03-04',
-    createdBy: { forename: 'Assessment Summary', surname: 'Service' },
-    removed: false,
-    removalHistory: [],
-  },
-  {
-    id: 2500794876,
-    description: 'Risk to Prisoner',
-    nextReviewDate: '2026-12-09',
-    mostRecentReviewDate: '2026-06-09',
-    createdDate: '2025-03-04',
-    createdBy: { forename: 'Assessment Summary', surname: 'Service' },
-    removed: false,
-    removalHistory: [],
-  },
-  {
-    id: 2500794877,
-    description: 'Risk to Public',
-    level: 'MEDIUM',
-    nextReviewDate: '2026-12-09',
-    mostRecentReviewDate: '2026-06-09',
-    createdDate: '2025-03-04',
-    createdBy: { forename: 'Assessment Summary', surname: 'Service' },
-    removed: false,
-    removalHistory: [],
-  },
-]
+// const mockRiskFlags: RiskFlag[] = [
+//   {
+//     id: 2500794874,
+//     description: 'Risk to Children',
+//     level: 'HIGH',
+//     riskNotes: [],
+//     nextReviewDate: '2026-09-09',
+//     mostRecentReviewDate: '2026-06-09',
+//     createdDate: '2025-03-04',
+//     createdBy: { forename: 'Assessment Summary', surname: 'Service' },
+//     removed: false,
+//     removalHistory: [],
+//   },
+//   {
+//     id: 2500794878,
+//     description: 'Risk to Staff',
+//     level: 'HIGH',
+//     riskNotes: [],
+//     nextReviewDate: '2026-12-09',
+//     mostRecentReviewDate: '2026-06-09',
+//     createdDate: '2025-03-04',
+//     createdBy: { forename: 'Assessment Summary', surname: 'Service' },
+//     removed: false,
+//     removalHistory: [],
+//   },
+//   {
+//     id: 2500729791,
+//     description: 'Medium RoSH',
+//     level: 'MEDIUM',
+//     riskNotes: [],
+//     nextReviewDate: '2025-03-24',
+//     createdDate: '2024-09-24',
+//     createdBy: { forename: 'Assessment Summary', surname: 'Service' },
+//     removed: false,
+//     removalHistory: [],
+//   },
+//   {
+//     id: 2500794875,
+//     description: 'Risk to Known Adult',
+//     level: 'MEDIUM',
+//     nextReviewDate: '2026-12-09',
+//     mostRecentReviewDate: '2026-06-09',
+//     createdDate: '2025-03-04',
+//     createdBy: { forename: 'Assessment Summary', surname: 'Service' },
+//     removed: false,
+//     removalHistory: [],
+//   },
+//   {
+//     id: 2500794876,
+//     description: 'Risk to Prisoner',
+//     nextReviewDate: '2026-12-09',
+//     mostRecentReviewDate: '2026-06-09',
+//     createdDate: '2025-03-04',
+//     createdBy: { forename: 'Assessment Summary', surname: 'Service' },
+//     removed: false,
+//     removalHistory: [],
+//   },
+//   {
+//     id: 2500794877,
+//     description: 'Risk to Public',
+//     level: 'MEDIUM',
+//     nextReviewDate: '2026-12-09',
+//     mostRecentReviewDate: '2026-06-09',
+//     createdDate: '2025-03-04',
+//     createdBy: { forename: 'Assessment Summary', surname: 'Service' },
+//     removed: false,
+//     removalHistory: [],
+//   },
+// ]
 
-const mockPersonRiskFlagsResponse: PersonRiskFlags = {
-  personSummary: {} as PersonSummary,
-  opd: {} as Opd,
-  mappa: {} as Mappa,
-  riskFlags: mockRiskFlags,
-  removedRiskFlags: [],
-}
+// const mockPersonRiskFlagsResponse: PersonRiskFlags = {
+//   personSummary: {} as PersonSummary,
+//   opd: {} as Opd,
+//   mappa: {} as Mappa,
+//   riskFlags: mockRiskFlags,
+//   removedRiskFlags: [],
+// }
 
 const mockRisksData = {
   summary: {

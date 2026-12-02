@@ -9,6 +9,12 @@ import { UserAlerts } from '../models/Alerts'
 
 export const getUserAlertsCount = (hmppsAuthClient: HmppsAuthClient): Route<Promise<void>> => {
   return async function getUserAlertsCountInner(req, res, next) {
+    const urlList = req.url.split('/')
+    const practitionerUsername = urlList[1] === 'practitioner' ? urlList[2] : res.locals.user.username
+    if (!res.locals.hasCaseload || !(res.locals.user.username === practitionerUsername)) {
+      res.locals.alertsCount = ''
+      return next()
+    }
     if (res.locals.flags?.enableAlertsCountApi) {
       try {
         const token = await hmppsAuthClient.getSystemClientToken(res.locals.user.username)
