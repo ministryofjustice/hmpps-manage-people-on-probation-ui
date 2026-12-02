@@ -4,7 +4,7 @@ import { HmppsAuthClient } from '../../data'
 import MasApiClient from '../../data/masApiClient'
 import { Activity, EnforcementActionsRequest, PutContactRequest } from '../../data/model/schedule'
 import { AppointmentOutcomeType, AppointmentSession, EnforcementActionCreatedBy } from '../../models/Appointments'
-import { getDataValue, handleQuotes } from '../../utils'
+import { dateIsInPast, getDataValue, handleQuotes } from '../../utils'
 import { renderError } from '../renderError'
 import { EnforcementActionCode } from '../../properties/appointment-outcomes'
 import { AppointmentOutcomeProps } from '../../models/Locals'
@@ -28,7 +28,10 @@ export const handlePutOutcome = (hmppsAuthClient: HmppsAuthClient, addNotes = fa
     const responseContactId = getDataValue<string>(data, ['temp', crn, 'responseContactId'])
     const isInvalidRequest = Boolean(uuid && !isInPast)
     if (nextAppointment) {
-      ;({ isInPast: nextAppointmentIsInPast } = nextAppointment)
+      ;({ isInPast: nextAppointmentIsInPast } = dateIsInPast(
+        nextAppointment?.appointmentSession?.date,
+        nextAppointment?.appointmentSession?.start,
+      ))
     }
     const { put } = req.query
     if (!isInvalidRequest && (!addNotes || Boolean(contactId && put))) {
