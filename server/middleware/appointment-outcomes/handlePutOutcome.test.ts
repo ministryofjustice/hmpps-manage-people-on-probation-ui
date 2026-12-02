@@ -431,6 +431,46 @@ describe('middleware/appointment-outcomes/handlePutOutcome', () => {
     expect(putContactSpy).toHaveBeenNthCalledWith(2, responseContactId, expectedNextAppointmentRequest)
   })
 
+  it('should send the correct requests to the API if posting next appointment flagged as in the future at creation is now in past and logging outcome in the past', async () => {
+    jest.useFakeTimers()
+    jest.setSystemTime(new Date('2044-05-11'))
+    const nextAppointment: Partial<AppointmentSession> = { date: '2044-05-10', notes: '' }
+    const appointment: Partial<AppointmentSession> = { notes: '' }
+    const req = buildRequest({
+      nextAppointmentId: '1234',
+      nextAppointment: tempNextAppt({ appointment: nextAppointment, isInPast: false }),
+    })
+    const outcome: Partial<AppointmentSessionOutcome> = {
+      outcomeType: 'ATTENDED_FAILED_TO_COMPLY',
+      outcomeCode: 'AFTC',
+      attendedFailedToComply: 'BREACH_RECALL_INITIATED',
+      enforcementActionCode: ['IBR'],
+    }
+    const { date, start } = mockAppointment()
+    const expectedRequest: PutContactRequest = {
+      date,
+      time: start,
+      outcomeCode: outcome.outcomeCode,
+      notes: notePrepend,
+      sensitive: true,
+      alert: false,
+    }
+    const expectedNextAppointmentRequest: PutContactRequest = {
+      date: '2044-05-10',
+      time: start,
+      outcomeCode: 'ATTC',
+      notes: notePrepend,
+      sensitive: true,
+      alert: false,
+    }
+    const res = buildResponse({ appointment, outcome })
+    await handlePutOutcome(hmppsAuthClient)(req, res, nextSpy)
+    expect(putContactSpy).toHaveBeenCalledTimes(2)
+    expect(putContactSpy).toHaveBeenNthCalledWith(1, contactId, expectedRequest)
+    expect(putContactSpy).toHaveBeenNthCalledWith(2, responseContactId, expectedNextAppointmentRequest)
+    jest.useRealTimers()
+  })
+
   it('should send the correct requests to the API if posting next appointment in the future and logging outcome in the past', async () => {
     const nextAppointment: Partial<AppointmentSession> = { date: '2044-05-10', notes: '' }
     const date = '2025-05-10'
