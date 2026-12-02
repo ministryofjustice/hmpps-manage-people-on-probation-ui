@@ -96,7 +96,7 @@ export const postAppointments = (hmppsAuthClient: HmppsAuthClient): Route<Promis
       sensitive: sensitivity === 'Yes',
       visorReport: visorReport === 'Yes',
     }
-    const { isInPast } = dateIsInPast(date)
+    const { isInPast } = dateIsInPast(date, start)
     if (!isInPast) {
       body.notes = handleQuotes(notes)
     }
