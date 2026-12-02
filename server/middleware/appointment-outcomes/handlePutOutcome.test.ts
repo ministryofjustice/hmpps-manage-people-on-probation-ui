@@ -432,7 +432,7 @@ describe('middleware/appointment-outcomes/handlePutOutcome', () => {
   })
 
   it('should send the correct requests to the API if posting next appointment flagged as in the future at creation is now in past and logging outcome in the past', async () => {
-    const timer = jest.useFakeTimers()
+    jest.useFakeTimers()
     jest.setSystemTime(new Date('2044-05-11'))
     const nextAppointment: Partial<AppointmentSession> = { date: '2044-05-10', notes: '' }
     const appointment: Partial<AppointmentSession> = { notes: '' }
