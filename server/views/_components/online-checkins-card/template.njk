@@ -13,7 +13,13 @@
 {% elif checkin.status === 'INACTIVE' %}
   {% set linkText = 'View all online check in details' %}
   {% set label = 'Status' %}
-  {% set value = 'Check ins stopped' %}
+  {% set stopped = checkin.checkinsStopped %}
+  {# Only automated stops carry a reason: a practitioner's own reason may be sensitive #}
+  {% if stopped and stopped.automated and stopped.reason and params.personName %}
+    {% set value = 'Check ins stopped automatically because ' + params.personName + ' ' + stopped.reason %}
+  {% else %}
+    {% set value = 'Check ins stopped' %}
+  {% endif %}
 {% else %}
   {# UNKNOWN is a "may be eligible": the practitioner needs to check eligibility before setting up #}
   {% set linkText = 'Check eligibility' if params.eligibility.outcome === 'UNKNOWN' else 'Set up online check ins' %}

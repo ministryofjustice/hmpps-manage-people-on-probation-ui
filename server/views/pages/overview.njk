@@ -475,6 +475,7 @@
 
   {{ appOnlineCheckinsCard({
     checkin: offenderCheckinsByCRNResponse,
+    personName: overview.personalDetails.name | fullName,
     upcomingCheckinDate: upcomingCheckin.expectedCheckinDate if upcomingCheckin,
     eligibility: checkinEligibility,
     canAccess: canAccessCheckins,
