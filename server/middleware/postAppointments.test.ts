@@ -94,7 +94,7 @@ const mockAppointment: AppointmentSession = {
     email: 'mock.user@email.com',
   },
   type: 'COAP',
-  date: DateTime.now().plus({ days: 1 }).toUTC().toISO(),
+  date: DateTime.now().plus({ days: 1 }).toFormat('yyyy-MM-dd'),
   start: '9:00am',
   end: '9:30pm',
   eventId: '250113825',
