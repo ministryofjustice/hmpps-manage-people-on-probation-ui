@@ -361,6 +361,29 @@ describe('/middleware/getPersonalDetails', () => {
       expect(res.locals.headerPersonName).toEqual({ forename: 'Caroline', surname: 'Wolff' })
       expect(nextSpy).toHaveBeenCalled()
     })
+
+    it('retains the existing session entry for the crn, including nextAppointmentResponse, when caching the personal details', async () => {
+      jest.spyOn(MasApiClient.prototype, 'getPersonalDetails').mockResolvedValueOnce(overview('X000002'))
+      const nextAppointmentResponse = { appointment: { id: 1 } }
+      req = httpMocks.createRequest({
+        params: { crn: 'X000002' },
+        session: {
+          data: {
+            personalDetails: {
+              X000001: mock(),
+              X000002: { nextAppointmentResponse, otherValue: 'retained' },
+            },
+          },
+        },
+      })
+      res = getRes()
+      await getPersonalDetails(hmppsAuthClient, arnsComponents, mpopComponents)(req, res, nextSpy)
+      expect(req.session.data.personalDetails).toEqual({
+        X000001: mock(),
+        X000002: { ...mock({ crn: 'X000002' }), nextAppointmentResponse, otherValue: 'retained' },
+      })
+      expect(nextSpy).toHaveBeenCalled()
+    })
   })
 
   describe('photo', () => {

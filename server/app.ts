@@ -77,9 +77,9 @@ export default function createApp(services: Services): express.Application {
   app.use(setUpCurrentUser(services))
   app.use(
     parallelMiddleware(
-      setUpFlags(services),
+      // getUserAlertsCount reads res.locals.flags
+      [setUpFlags(services), getUserAlertsCount(services.hmppsAuthClient)],
       getFrontendComponents(services.probationComponentsApiService),
-      getUserAlertsCount(services.hmppsAuthClient),
     ),
   )
   app.use(['/case/:crn', '/case/:crn/*path'], limitedAccess(services))

@@ -21,6 +21,7 @@ export default function caseRoutes(router: Router, { hmppsAuthClient, arnsCompon
   router.all(
     ['/case/:crn', '/case/:crn/*path'],
     parallelMiddleware(
+      // getPersonalDetails reads res.locals.supervisionPackageDetails
       [
         getSupervisionPackage(hmppsAuthClient, mpopComponents),
         getPersonalDetails(hmppsAuthClient, arnsComponents, mpopComponents),

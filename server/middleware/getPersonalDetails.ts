@@ -137,6 +137,7 @@ export const getPersonalDetails = (
         req.session.data.personalDetails = {
           ...(req.session.data.personalDetails ?? {}),
           [crn]: {
+            ...req.session.data.personalDetails?.[crn],
             overview,
             sentencePlan,
             risks,

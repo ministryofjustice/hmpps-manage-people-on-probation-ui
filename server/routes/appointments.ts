@@ -16,10 +16,10 @@ import {
   getAppointment,
   checkAnswers,
   getSupervisionPackage,
+  getPersonAppointment,
 } from '../middleware'
 import { getCurrentOutcome, getCurrentEnforcementAction, getOutcomeProps } from '../middleware/appointment-outcomes'
 import validate from '../middleware/validation/index'
-import { getPersonAppointment } from '../middleware/getPersonAppointment'
 
 export default function scheduleRoutes(router: Router, { hmppsAuthClient, mpopComponents }: Services) {
   const get = (path: string | string[], handler: Route<void>) => router.get(path, asyncMiddleware(handler))
@@ -74,8 +74,8 @@ export default function scheduleRoutes(router: Router, { hmppsAuthClient, mpopCo
   router.get(
     '/case/:crn/appointments/appointment/:contactId/manage',
     parallelMiddleware(
-      getSentences(hmppsAuthClient),
-      getPersonAppointment(hmppsAuthClient),
+      // getPersonAppointment reads res.locals.sentences via overrideDeliusManagedFlag
+      [getSentences(hmppsAuthClient), getPersonAppointment(hmppsAuthClient)],
       getNextComAppointment(hmppsAuthClient),
       getAppointmentTypes(hmppsAuthClient),
     ),
