@@ -1,5 +1,6 @@
 import httpMocks from 'node-mocks-http'
 import * as Sentry from '@sentry/node'
+import { DateTime } from 'luxon'
 import { postAppointments } from './postAppointments'
 import { dateTime, isoFromDateTime } from '../utils'
 import MasApiClient from '../data/masApiClient'
@@ -93,7 +94,7 @@ const mockAppointment: AppointmentSession = {
     email: 'mock.user@email.com',
   },
   type: 'COAP',
-  date: '2025-03-12',
+  date: DateTime.now().plus({ days: 1 }).toUTC().toISO(),
   start: '9:00am',
   end: '9:30pm',
   eventId: '250113825',
@@ -385,6 +386,24 @@ describe('/middleware/postAppointments', () => {
       const res = buildResponse()
       await postAppointments(hmppsAuthClient)(mockReq, res)
       const expectedRequestBody = getExpectedRequestBody({ eventId: undefined })
+      expect(postAppointmentsSpy).toHaveBeenCalledWith(crn, expectedRequestBody)
+    })
+    it('should not add notes to the request body if appointment date is in the past', async () => {
+      const appointment: AppointmentSession = {
+        ...mockAppointment,
+        date: '2020-01-01',
+        outcome: {
+          outcomeCode: 'ATTC',
+        },
+      }
+      const mockReq = createMockReq({ appointment })
+      const res = buildResponse()
+      await postAppointments(hmppsAuthClient)(mockReq, res)
+      const expectedRequestBody = getExpectedRequestBody({
+        notes: undefined,
+        start: new Date('2020-01-01T09:00:00.000Z'),
+        end: new Date('2020-01-01T21:30:00.000Z'),
+      })
       expect(postAppointmentsSpy).toHaveBeenCalledWith(crn, expectedRequestBody)
     })
     it('should not add requirementId to the request body if value is not in appointment session', async () => {

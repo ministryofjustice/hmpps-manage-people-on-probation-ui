@@ -8,6 +8,7 @@ import {
   toSentenceCase,
   isoFromDateTime,
   convertToTitleCase,
+  dateIsInPast,
 } from '../utils'
 import { HmppsAuthClient } from '../data'
 import { Route } from '../@types'
@@ -92,9 +93,12 @@ export const postAppointments = (hmppsAuthClient: HmppsAuthClient): Route<Promis
       start: dateTime(date, start),
       end: dateTime(date, end),
       uuid: id,
-      notes: handleQuotes(notes),
       sensitive: sensitivity === 'Yes',
       visorReport: visorReport === 'Yes',
+    }
+    const { isInPast } = dateIsInPast(date)
+    if (!isInPast) {
+      body.notes = handleQuotes(notes)
     }
     if (eventId !== 'PERSON_LEVEL_CONTACT') {
       body.eventId = Number.parseInt(eventId, 10)
