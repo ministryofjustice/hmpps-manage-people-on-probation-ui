@@ -7,11 +7,7 @@ import ManageAppointmentPage from '../../pages/appointments/manage-appointment.p
 
 const mockData = mockResponse as Wiremock
 
-const mockAppointments = getWiremockData<UserActivity[]>(
-  mockData,
-  '/mas/user/USER1/schedule/no-outcome',
-  'appointments',
-)
+const mockAppointments = getWiremockData<UserActivity[]>(mockData, '/mas/user/.*/schedule/no-outcome', 'appointments')
 
 const checkColumnHeading = (
   page: UserAppointments,
@@ -48,7 +44,7 @@ context('Outcomes to log', () => {
     cy.task('resetMocks')
   })
   it('Outcomes to log page is rendered', () => {
-    cy.visit('/caseload/appointments/no-outcome')
+    cy.visit('/practitioner/USER1/appointments/no-outcome')
     const page = new UserAppointments()
     page.checkPageTitle('Outcomes to log')
     checkColumnHeading(
@@ -56,22 +52,28 @@ context('Outcomes to log', () => {
       0,
       'Name / CRN',
       'name',
-      '/caseload/appointments/no-outcome?outcomeFilter=PAST_THREE_MONTHS',
+      '/practitioner/USER1/appointments/no-outcome?outcomeFilter=PAST_THREE_MONTHS',
     )
-    checkColumnHeading(page, 1, 'DOB / Age', 'dob', '/caseload/appointments/no-outcome?outcomeFilter=PAST_THREE_MONTHS')
+    checkColumnHeading(
+      page,
+      1,
+      'DOB / Age',
+      'dob',
+      '/practitioner/USER1/appointments/no-outcome?outcomeFilter=PAST_THREE_MONTHS',
+    )
     checkColumnHeading(
       page,
       2,
       'Sentence',
       'sentence',
-      '/caseload/appointments/no-outcome?outcomeFilter=PAST_THREE_MONTHS',
+      '/practitioner/USER1/appointments/no-outcome?outcomeFilter=PAST_THREE_MONTHS',
     )
     checkColumnHeading(
       page,
       3,
       'Date and time',
       'date',
-      '/caseload/appointments/no-outcome?outcomeFilter=PAST_THREE_MONTHS',
+      '/practitioner/USER1/appointments/no-outcome?outcomeFilter=PAST_THREE_MONTHS',
       'ascending',
     )
     page.getTableColumnHeading(4).should('contain.text', 'Action')
@@ -102,7 +104,7 @@ context('Outcomes to log', () => {
       .should(
         'have.attr',
         'href',
-        '/case/X778160/appointments/appointment/1/manage?back=/caseload/appointments/no-outcome',
+        '/case/X778160/appointments/appointment/1/manage?back=/practitioner/USER1/appointments/no-outcome',
       )
     page
       .getTableCell(2, 5)
@@ -119,13 +121,13 @@ context('Outcomes to log', () => {
       .getPaginationItem(1)
       .find('a')
       .should('contain.text', '1')
-      .should('have.attr', 'href', 'http://localhost:3007/caseload/appointments/no-outcome?page=1')
+      .should('have.attr', 'href', 'http://localhost:3007/practitioner/USER1/appointments/no-outcome?page=1')
       .should('have.attr', 'aria-current', 'page')
   })
   const sortableColumns = ['Name / CRN', 'DOB / Age', 'Sentence', 'Date and time']
   for (let i = 0; i < sortableColumns.length; i += 1) {
     it(`should request the sorted results from the api and re-render the page when ${sortableColumns[i - 1]} sort button is clicked`, () => {
-      cy.visit('/caseload/appointments/no-outcome')
+      cy.visit('/practitioner/USER1/appointments/no-outcome')
       const page = new UserAppointments()
       checkColumnSorting(page, i)
     })
@@ -133,7 +135,7 @@ context('Outcomes to log', () => {
 
   it('Outcomes to log page is rendered with no results', () => {
     cy.task('stubNoOutcomesToLog')
-    cy.visit('/caseload/appointments/no-outcome')
+    cy.visit('/practitioner/USER1/appointments/no-outcome')
     const page = new UserAppointments()
     page.checkPageTitle('Outcomes to log')
     cy.get('p').should('contain.text', 'No outcomes to log.')
@@ -142,7 +144,7 @@ context('Outcomes to log', () => {
   })
 
   it('BackLink is correct when logging an outcome', () => {
-    cy.visit('/caseload/appointments/no-outcome')
+    cy.visit('/practitioner/USER1/appointments/no-outcome')
     const page = new UserAppointments()
     page.getTableCell(1, 5).find('a').click()
     const managePage = new ManageAppointmentPage()

@@ -22,6 +22,6 @@ export const statusErrors: StatusErrorsType = {
   },
   409: {
     title: 'You’ve already arranged this appointment',
-    message: `<p><a href="/" data-qa="homepageLink">Go to the Manage people on probation homepage</a> to see your upcoming appointments.</p>`,
+    message: `<p><a href="/" data-qa="homepageLink">Go to the Manage people on probation homepage</a>.</p>`,
   },
 }

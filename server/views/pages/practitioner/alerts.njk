@@ -190,7 +190,7 @@
                 </p>
                 {% endif %}
 
-                <form method="post" action="/alerts{{'?' + queryString if queryString else ''}}" id="alerts-form">
+                <form method="post" action="/practitioner/{{practitionerUsername}}/alerts{{'?' + queryString if queryString else ''}}" id="alerts-form">
 
                     <input type="hidden" name="clearedCount" id="clearedCountInput" value="0">
                     <input type="hidden" name="clearedIds" id="clearedIdsInput" value="">

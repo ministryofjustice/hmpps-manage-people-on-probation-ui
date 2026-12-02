@@ -2,6 +2,10 @@ import Page from '../pages/page'
 import SentencePage from '../pages/sentence'
 
 context('Sentence', () => {
+  beforeEach(() => {
+    cy.task('resetMocks')
+  })
+
   it('Requirement note page is rendered', () => {
     cy.visit('/case/X000001/sentence/requirement/1/note/0')
     const page = Page.verifyOnPage(SentencePage)

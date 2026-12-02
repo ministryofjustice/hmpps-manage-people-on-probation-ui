@@ -174,6 +174,7 @@ describe('Check your answers then confirm the appointment', () => {
     describe('Duplicate appointment', () => {
       let cyaPage: AppointmentCheckYourAnswersPage
       beforeEach(() => {
+        cy.task('resetMocks')
         cy.task('stubAppointmentDuplicate')
         loadPage()
         cyaPage = new AppointmentCheckYourAnswersPage()

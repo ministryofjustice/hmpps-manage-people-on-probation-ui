@@ -3,7 +3,7 @@ import IndexPage from '../pages'
 
 context('Cookie and privacy policy changes', () => {
   beforeEach(() => {
-    cy.visit('/')
+    cy.visit('/login')
   })
 
   it('Check privacy policy link in footer', () => {

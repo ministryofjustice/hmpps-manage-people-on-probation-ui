@@ -8,19 +8,19 @@ context('Sign In', () => {
   })
 
   it('User name visible in header', () => {
-    cy.visit('/')
+    cy.visit('/login')
     const indexPage = Page.verifyOnPage(IndexPage)
     indexPage.headerUserNameByAnySpan().contains('J. Smith').should('exist')
   })
 
   it('Phase banner visible in header', () => {
-    cy.visit('/')
+    cy.visit('/login')
     const indexPage = Page.verifyOnPage(IndexPage)
     indexPage.headerPhaseProbFEBanner().should('contain.text', 'DEV')
   })
 
   it('User can sign out', () => {
-    cy.visit('/')
+    cy.visit('/login')
     Page.verifyOnPage(IndexPage)
     // The FE header user menu toggle can be hidden in CI; navigate directly to sign-out route instead
     cy.visit('/sign-out')
@@ -38,19 +38,19 @@ context('Sign In, when Probation FE API fails, fallback header/footer/js/css sho
   })
 
   it('User name visible in header', () => {
-    cy.visit('/')
+    cy.visit('/login')
     const indexPage = Page.verifyOnPage(IndexPage)
     indexPage.headerUserNameByAnySpan().contains('J. Smith').should('exist')
   })
 
   it('Phase banner visible in header', () => {
-    cy.visit('/')
+    cy.visit('/login')
     const indexPage = Page.verifyOnPage(IndexPage)
     indexPage.headerPhaseProbFEBanner().should('contain.text', 'DEV')
   })
 
   it('User can sign out', () => {
-    cy.visit('/')
+    cy.visit('/login')
     Page.verifyOnPage(IndexPage)
     // The FE header user menu toggle can be hidden in CI; navigate directly to sign-out route instead
     cy.visit('/sign-out')

@@ -8,7 +8,7 @@ context('Alerts Dashboard', () => {
   })
   it('Alerts page renders "No alerts" message when the list is empty', () => {
     cy.task('stubNoUserAlerts', { token: 'token-no-alerts' })
-    cy.visit('/alerts')
+    cy.visit('/practitioner/USER1/alerts')
     const page = Page.verifyOnPage(AlertsPage)
     page.noAlertsMessage().should('be.visible')
     page.getElement('[data-qa="alertsTable"]').should('not.exist')
@@ -17,7 +17,7 @@ context('Alerts Dashboard', () => {
 
   it('Alerts page renders ARNS Unavailable message if 500 response', () => {
     cy.task('stubArnsUnavailable')
-    cy.visit('/alerts')
+    cy.visit('/practitioner/USER1/alerts')
     const page = Page.verifyOnPage(AlertsPage)
     cy.get('.govuk-error-summary__list').should(
       'contain.text',
@@ -28,14 +28,14 @@ context('Alerts Dashboard', () => {
 
   it('Alerts page does not render ARNS Unavailable message if 404 response', () => {
     cy.task('stubArnsUnavailable', 404)
-    cy.visit('/alerts')
+    cy.visit('/practitioner/USER1/alerts')
     const page = Page.verifyOnPage(AlertsPage)
     cy.get('[data-module=govuk-error-summary]').should('not.exist')
     page.getElement('[data-qa="alertRisk"]').should('contain.text', 'UNKNOWN')
   })
   it('Alerts page renders ARNS Unavailable message if server error', () => {
     cy.task('stubArnsServerError')
-    cy.visit('/alerts')
+    cy.visit('/practitioner/USER1/alerts')
     const page = Page.verifyOnPage(AlertsPage)
     cy.get('.govuk-error-summary__list').should(
       'contain.text',
@@ -45,7 +45,7 @@ context('Alerts Dashboard', () => {
   })
 
   it('Alerts page renders alerts when they exist', () => {
-    cy.visit('/alerts')
+    cy.visit('/practitioner/USER1/alerts')
     const page = Page.verifyOnPage(AlertsPage)
     page.noAlertsMessage().should('not.exist')
     page
@@ -78,7 +78,7 @@ context('Alerts Dashboard', () => {
   })
 
   it('Select all alerts button aria is set based on if all alerts are selected', () => {
-    cy.visit('/alerts')
+    cy.visit('/practitioner/USER1/alerts')
     Page.verifyOnPage(AlertsPage)
     cy.get('button[id="select-all-alerts"]').invoke('attr', 'aria-pressed').should('equal', 'false')
     cy.get('button[id="select-all-alerts"]').click()
@@ -92,7 +92,7 @@ context('Alerts Dashboard', () => {
   })
 
   it('Person link should navigate to case overview', () => {
-    cy.visit('/alerts')
+    cy.visit('/practitioner/USER1/alerts')
     Page.verifyOnPage(AlertsPage)
     cy.get('.govuk-table__row').eq(1).find('[data-qa="alertPerson"]').find('a').click()
     const overviewPage = new OverviewPage()
@@ -100,7 +100,7 @@ context('Alerts Dashboard', () => {
   })
 
   it('Update link opens in NDelius', () => {
-    cy.visit('/alerts')
+    cy.visit('/practitioner/USER1/alerts')
     Page.verifyOnPage(AlertsPage)
     cy.get('.govuk-table__row')
       .eq(1)
@@ -116,12 +116,12 @@ context('Alerts Dashboard', () => {
   })
 
   it('Note is not visible by default', () => {
-    cy.visit('/alerts')
+    cy.visit('/practitioner/USER1/alerts')
     Page.verifyOnPage(AlertsPage)
     cy.get('[data-qa="moreInfo-1"]').find('[data-qa="alertNotes-1"]').should('not.contain.text')
   })
   it('Note becomes visible after clicking', () => {
-    cy.visit('/alerts')
+    cy.visit('/practitioner/USER1/alerts')
     Page.verifyOnPage(AlertsPage)
     cy.get('[data-qa="moreInfo-1"]').click()
     cy.get('[data-qa="moreInfo-1"]')
@@ -133,24 +133,28 @@ context('Alerts Dashboard', () => {
   })
 
   it('View full note', () => {
-    cy.visit('/alerts')
+    cy.visit('/practitioner/USER1/alerts')
     Page.verifyOnPage(AlertsPage)
     cy.get('[data-qa="moreInfo-8"]').click()
     cy.get('[data-qa="moreInfo-8"]')
       .find('[data-qa="alertNotes-8"]')
       .find('a')
-      .should('have.attr', 'href', `/alerts/8/note/0?back=${encodeURIComponent('/alerts')}`)
+      .should(
+        'have.attr',
+        'href',
+        `/practitioner/USER1/alerts/8/note/0?back=${encodeURIComponent('/practitioner/USER1/alerts')}`,
+      )
   })
 
   it('Clear alerts fails if no alerts selected', () => {
-    cy.visit('/alerts')
+    cy.visit('/practitioner/USER1/alerts')
     Page.verifyOnPage(AlertsPage)
     cy.get('[data-qa="clearSelectedAlerts"]').click()
     cy.get('[class="moj-alert__content"]').should('contain.text', 'Select an alert to clear it.')
   })
 
   it('Modal dialog required when clearing alerts', () => {
-    cy.visit('/alerts')
+    cy.visit('/practitioner/USER1/alerts')
     Page.verifyOnPage(AlertsPage)
     cy.get('button[id="select-all-alerts"]').click()
     cy.get('[data-qa="clearSelectedAlerts"]').click()
@@ -160,7 +164,7 @@ context('Alerts Dashboard', () => {
   })
 
   it('Modal dialog text depends on alerts selected', () => {
-    cy.visit('/alerts')
+    cy.visit('/practitioner/USER1/alerts')
     Page.verifyOnPage(AlertsPage)
     cy.get('[data-qa="alertCheckbox"]').first().find('input').click()
     cy.get('[data-qa="clearSelectedAlerts"]').click()
@@ -172,7 +176,7 @@ context('Alerts Dashboard', () => {
   })
 
   it('Button text, when all check boxes are selected and deselected', () => {
-    cy.visit('/alerts')
+    cy.visit('/practitioner/USER1/alerts')
     Page.verifyOnPage(AlertsPage)
     cy.get('button[id="select-all-alerts"]').click()
     cy.get('button[id="select-all-alerts"]').should('contain.text', 'Deselect all alerts on this page')

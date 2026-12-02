@@ -8,7 +8,7 @@ context('Sign In', () => {
   })
 
   it('Renders the the appointments', () => {
-    cy.visit('/')
+    cy.visit('/practitioner/USER1')
     const page = Page.verifyOnPage(IndexPage)
     page.getAppointments().should('exist')
     page.getAppointments().should('contain.text', 'My upcoming appointments')
@@ -17,7 +17,7 @@ context('Sign In', () => {
   })
 
   it('Renders the the outcomes to log with 3 months filter', () => {
-    cy.visit('/')
+    cy.visit('/practitioner/USER1')
     const page = Page.verifyOnPage(IndexPage)
     page.getOutcomesToLog().should('exist')
     page.getOutcomesToLog().should('contain.text', 'Outcomes to log (')
@@ -26,7 +26,7 @@ context('Sign In', () => {
   })
 
   it('Renders the enforcement actions', () => {
-    cy.visit('/')
+    cy.visit('/practitioner/USER1')
     const page = Page.verifyOnPage(IndexPage)
     page.getEnforcementActions().should('exist')
     page.getEnforcementActions().should('contain.text', 'My enforcement actions')
@@ -46,7 +46,7 @@ context('Sign In', () => {
   it('Renders correctly when appointments and outcomes to log are empty', () => {
     cy.task('stubEmptyAppointments')
     cy.task('stubEmptyEnforcementContacts')
-    cy.visit('/')
+    cy.visit('/practitioner/USER1')
     const page = Page.verifyOnPage(IndexPage)
     page.getAppointments().should('exist')
     page.getAppointments().should('contain.text', 'My upcoming appointments')
@@ -66,7 +66,7 @@ context('Sign In', () => {
   })
 
   it('Renders "Other Services" section', () => {
-    cy.visit('/')
+    cy.visit('/practitioner/USER1')
     const page = Page.verifyOnPage(IndexPage)
 
     page.getOtherServices().should('exist')
@@ -74,7 +74,7 @@ context('Sign In', () => {
   })
 
   it('Submits search input to /search', () => {
-    cy.visit('/')
+    cy.visit('/practitioner/USER1')
     const page = Page.verifyOnPage(IndexPage)
 
     cy.get('[data-qa="searchTips"]').should('contain.text', 'Tips for searching')
@@ -88,7 +88,7 @@ context('Sign In', () => {
   it('Handle API timeout in home page ', () => {
     cy.task('stubAppointmentTimeout')
     cy.task('stubEnforcementsTimeout')
-    cy.visit('/')
+    cy.visit('/practitioner/USER1')
     const page = Page.verifyOnPage(IndexPage)
 
     cy.get('[class="moj-alert__content"]').should('contain.text', 'Upcoming appointments are currently unavailable')
