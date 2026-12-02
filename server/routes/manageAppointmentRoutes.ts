@@ -20,6 +20,7 @@ import {
   restrictPageAccess,
 } from '../middleware/appointment-outcomes'
 import validate from '../middleware/validation/index'
+import parallelMiddleware from '../middleware/parallelMiddleware'
 import config from '../config'
 import { multerErrorHandler } from '../middleware/validation/multerErrorHandler'
 
@@ -37,10 +38,12 @@ export default function manageAppointmentRoutes(
 
   router.all(
     '/case/:crn/appointments/appointment/:contactId/outcome/add-note',
-    getAppointmentTypes(hmppsAuthClient),
-    getPersonAppointment(hmppsAuthClient),
-    getSentences(hmppsAuthClient),
-    getPersonalDetails(hmppsAuthClient, arnsComponents, mpopComponents),
+    parallelMiddleware(
+      getAppointmentTypes(hmppsAuthClient),
+      getPersonAppointment(hmppsAuthClient),
+      getSentences(hmppsAuthClient),
+      getPersonalDetails(hmppsAuthClient, arnsComponents, mpopComponents),
+    ),
     getOutcomeProps,
     getBackLink,
     getOutcomeSentence(hmppsAuthClient),
