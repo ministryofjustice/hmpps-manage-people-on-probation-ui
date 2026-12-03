@@ -155,6 +155,7 @@ export interface OffenderCheckinsByCRNResponse {
   mode: CheckinMode
   contactPreference: 'PHONE' | 'EMAIL'
   photoUrl?: string
+  updatedAt?: string
 }
 
 export interface CheckinScheduleRequest {

@@ -11,6 +11,7 @@ import { existsInEMDI } from '../middleware/existsInEMDI'
 import logger from '../../logger'
 import { getThroughcareRows } from '../utils/throughcare'
 import { getCheckinEligibility } from '../utils/getCheckinEligibility'
+import { fullName } from '../utils/fullName'
 
 const caseController: Controller<readonly ['getCase'], void> = {
   getCase: hmppsAuthClient => {
@@ -72,6 +73,11 @@ const caseController: Controller<readonly ['getCase'], void> = {
         : filterContacts(contactResponse?.content)
 
       const hasDeceased = req.session.data.personalDetails?.[crn]?.overview?.dateOfDeath !== undefined
+      const checkinStatus = offenderCheckinsByCRNResponse?.status
+      const isEnrolled = checkinStatus === 'VERIFIED' || checkinStatus === 'INACTIVE'
+      const deceasedHandlingEnabled = res.locals.flags?.enableDeceasedCheckins === true && hasDeceased
+      const hideCheckinsCard = deceasedHandlingEnabled && !isEnrolled
+      const deceasedCheckinsName = deceasedHandlingEnabled ? fullName(res.locals.headerPersonName) : undefined
       const hasPractitioner = practitioner ? !practitioner.unallocated : false
       const canAccessCheckins = hasPractitioner && res.locals.flags?.enableESupervisionCheckins === true
       const hasLocationMonitoringData = (res.locals?.sentences || []).some(item =>
@@ -99,6 +105,8 @@ const caseController: Controller<readonly ['getCase'], void> = {
         upcomingCheckin,
         throughcareRows: throughcare?.rows,
         throughcareUnavailable: throughcare?.unavailable,
+        hideCheckinsCard,
+        deceasedCheckinsName,
       })
     }
   },

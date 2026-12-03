@@ -151,4 +151,25 @@ describe('appOnlineCheckinsCard', () => {
       expect($('[data-qa="checkinCard"] a').length).toBe(0)
     })
   })
+
+  describe('when the person has passed away and check ins stopped', () => {
+    const params = {
+      checkin: { status: 'INACTIVE', updatedAt: '2026-03-04T10:00:00Z' },
+      deceasedName: 'Alton Berge',
+      contactsHref: '/case/X778160/activity-log',
+    }
+    it('shows the stopped date, the reason and a contacts link', () => {
+      const $ = render(params)
+      expect($('[data-qa="checkinValue"]').text()).toBe('Online check ins stopped on 4 March 2026')
+      expect($('[data-qa="checkinReason"]').text()).toBe(
+        'Online check ins have been stopped automatically, because Alton Berge has passed away.',
+      )
+      expect(visibleLinkText($)).toBe('Go to contacts')
+      expect($('[data-qa="checkinCard"] a').attr('href')).toBe('/case/X778160/activity-log')
+    })
+    it('omits the date when it is not available', () => {
+      const $ = render({ ...params, checkin: { status: 'INACTIVE' } })
+      expect($('[data-qa="checkinValue"]').text()).toBe('Online check ins stopped')
+    })
+  })
 })
