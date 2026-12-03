@@ -1,4 +1,3 @@
-{% import './_ndelius-deep-link.njk' as ndeliusDeepLink %}
 {% set hasAppointmentStartTimePassed = isInThePast(entry.startDateTime) %}
 {% set shouldPromptToRecordAnOutcome = not entry.isUpdatableContact and entry.hasOutcome === false and hasAppointmentStartTimePassed and (not flags.enableUserEditableActions or entry.editable) %}
 {% set isMpopManageableAppointment = entry.isAppointment and not entry.deliusManaged and not entry.isCancelledCheckIn %}
@@ -8,6 +7,14 @@
 {% elif entry.esupervisionId and not entry.isCancelledCheckIn %}
   {% set link = '/case/' + crn + '/appointments/' + entry.esupervisionId + '/check-in/update?back=' + url %}
 {% endif %}
+
+{% macro manageOnDeliusUrl(entry, crn) %}
+  {%- if entry.type in deepLinkContactTypes and entry.eventNumber -%}
+    {{- deliusDeepLinkUrl('UPWWorksheet' if entry.type === 'CP/UPW - Appointment/Attendance (NS)' else 'DrugHistory', crn, entry.eventNumber) -}}
+  {%- else -%}
+    {{- deliusDeepLinkUrl('UpdateContact', crn, entry.id) -}}
+  {%- endif -%}
+{% endmacro %}
 
 {% set titleHtml %}
 <ul class="govuk-list contact-activity__actions govuk-!-margin-bottom-0">
@@ -22,7 +29,24 @@
           {{ entry.displayName or entry.type }}</span></a>
     </li>
   {% elif shouldPromptToRecordAnOutcome %}
-    {% include './_log-outcome-link.njk' %}
+    {% if entry.esupervisionId %}
+      <li>
+        <a href="/case/{{ crn }}/appointments/{{ entry.esupervisionId }}/check-in/update?back={{ url }}" data-qa="update-link">Update</a>
+      </li>
+    {% elif entry.deliusManaged %}
+      <li>
+        <a href="{{ link }}" rel="noopener noreferrer" class="govuk-link govuk-!-margin-right-6" data-qa="view-link">View</a>
+      </li>
+      <li>
+        <a href="{{ manageOnDeliusUrl(entry, crn) }}" target="_blank"
+            rel="external noopener noreferrer" class="contact-activity__manage-link" data-qa="manage-on-delius-link">Manage on NDelius<span
+              class="govuk-visually-hidden"> (opens in new tab)</span></a>
+      </li>
+    {% else %}
+      <li>
+        <a href="/case/{{ crn }}/appointments/appointment/{{ entry.id }}/manage?back={{ url }}" data-qa="manage-link">Manage</a>
+      </li>
+    {% endif %}
   {% elif flags.enableUserEditableActions %}
     {% set isMpopManageableType = entry.isUpdatableContact or isMpopManageableAppointment %}
     {% set showManageOnDelius = entry.editable and not isMpopManageableType %}
@@ -34,7 +58,7 @@
     </li>
     {% if showManageOnDelius %}
       <li>
-        <a href="{{ ndeliusDeepLink.manageOnDeliusUrl(entry, crn) }}" target="_blank" rel="external noopener noreferrer" class="contact-activity__manage-link" data-qa="manage-on-delius-link">
+        <a href="{{ manageOnDeliusUrl(entry, crn) }}" target="_blank" rel="external noopener noreferrer" class="contact-activity__manage-link" data-qa="manage-on-delius-link">
             Manage on NDelius<span class="govuk-visually-hidden">
             {{ entry.displayName or entry.type }} (opens in new tab)</span>
         </a>
