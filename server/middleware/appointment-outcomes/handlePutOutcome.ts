@@ -56,6 +56,7 @@ export const handlePutOutcome = (hmppsAuthClient: HmppsAuthClient, addNotes = fa
         const enforcementActionCode = getMappedEnforcementActionCodes(
           appointment?.outcome?.enforcementActionCode,
           appointment?.outcome?.letterSentBy,
+          appointment?.outcome?.breachNSICreatedBy,
         )
         const alert = enforcementActionCode?.includes('ROM') || false
         let notes = appointment?.notes || ''
@@ -113,8 +114,12 @@ export const handlePutOutcome = (hmppsAuthClient: HmppsAuthClient, addNotes = fa
 export function getMappedEnforcementActionCodes(
   enforcementActionCodes: EnforcementActionCode[] = [],
   letterSentBy?: EnforcementActionCreatedBy,
+  breachNSICreatedBy?: EnforcementActionCreatedBy,
 ): EnforcementActionCode[] {
-  return enforcementActionCodes.map(code =>
-    letterSentBy === 'CASE_ADMIN' && ENFORCEMENT_LETTER_REQUEST_CODES.has(code) ? 'WLS' : code,
-  )
+  return enforcementActionCodes.map(code => {
+    if (breachNSICreatedBy === 'CASE_ADMIN' && code === 'IBR') {
+      return 'BRE01'
+    }
+    return letterSentBy === 'CASE_ADMIN' && ENFORCEMENT_LETTER_REQUEST_CODES.has(code) ? 'WLS' : code
+  })
 }

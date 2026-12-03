@@ -43,6 +43,7 @@ export type EnforcementActionCode =
   | 'EA07'
   | 'EM01'
   | 'C173'
+  | 'BRE01'
 
 export type OutcomeCode = 'ATTC' | 'AFTC' | 'ATSH' | 'ATSS' | 'AAM11' | 'UAAB' | 'AFTA'
 
