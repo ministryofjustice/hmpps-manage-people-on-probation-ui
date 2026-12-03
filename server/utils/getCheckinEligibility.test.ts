@@ -1,5 +1,4 @@
 import ESupervisionClient from '../data/eSupervisionClient'
-import { mockTierCalculation } from '../controllers/mocks'
 import { getCheckinEligibility } from './getCheckinEligibility'
 import { eligibilityCheckDisabled } from './checkinEligibility'
 import { OffenderCheckinsByCRNResponse, OffenderEligibility } from '../data/model/esupervision'
@@ -48,7 +47,6 @@ describe('utils/getCheckinEligibility', () => {
   it('should skip the eligibility check and treat the person as eligible when the flag is off', async () => {
     const result = await getCheckinEligibility(token, crn, {
       flags: { enableEsupEligibilityCheck: false },
-      tierCalculation: null,
       headerPersonName,
     })
     expect(getOffenderEligibilitySpy).not.toHaveBeenCalled()
@@ -58,7 +56,6 @@ describe('utils/getCheckinEligibility', () => {
   it('should return the eligibility from the api when the flag is on', async () => {
     const result = await getCheckinEligibility(token, crn, {
       flags: { enableEsupEligibilityCheck: true },
-      tierCalculation: mockTierCalculation,
     })
     expect(getOffenderEligibilitySpy).toHaveBeenCalledWith(crn)
     expect(result.checkinEligibility).toEqual(mockOffenderEligibility)
@@ -71,7 +68,6 @@ describe('utils/getCheckinEligibility', () => {
     })
     const result = await getCheckinEligibility(token, crn, {
       flags: { enableEsupEligibilityCheck: true },
-      tierCalculation: mockTierCalculation,
       headerPersonName,
     })
     expect(result.checkinEligibility).toEqual({
@@ -80,23 +76,9 @@ describe('utils/getCheckinEligibility', () => {
     })
   })
 
-  it('should mark the person as ineligible for check ins when no tier has been assigned', async () => {
+  it('should return the api result without checking for a tier itself', async () => {
     const result = await getCheckinEligibility(token, crn, {
       flags: { enableEsupEligibilityCheck: true },
-      tierCalculation: null,
-      headerPersonName,
-    })
-    expect(result.checkinEligibility).toEqual({
-      outcome: 'INELIGIBLE',
-      message: 'Alton Berge is not eligible for online check ins because they have not been assigned a tier yet.',
-    })
-  })
-
-  it('should keep the person eligible when no tier has been assigned but they are already set up for check ins', async () => {
-    getOffenderCheckinsByCRNSpy.mockResolvedValueOnce(mockCheckinsResponse)
-    const result = await getCheckinEligibility(token, crn, {
-      flags: { enableEsupEligibilityCheck: true },
-      tierCalculation: null,
       headerPersonName,
     })
     expect(result.checkinEligibility).toEqual(mockOffenderEligibility)
