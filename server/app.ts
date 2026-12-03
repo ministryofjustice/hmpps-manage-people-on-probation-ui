@@ -76,9 +76,9 @@ export default function createApp(services: Services): express.Application {
   app.use(authorisationMiddleware(['ROLE_MANAGE_SUPERVISIONS']))
 
   app.use(setUpCurrentUser(services))
+  app.use(checkPractitioner(services.hmppsAuthClient))
   app.use(
     parallelMiddleware(
-      checkPractitioner(services.hmppsAuthClient),
       [setUpFlags(services), getUserAlertsCount(services.hmppsAuthClient)],
       getFrontendComponents(services.probationComponentsApiService),
     ),
