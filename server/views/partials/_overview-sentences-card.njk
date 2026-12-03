@@ -1,0 +1,99 @@
+{% set numberOfSentences = sentencesRows | length %}
+
+{% if numberOfSentences > 0 %}
+
+  {% set sentencesTableRows = [] %}
+  {% for sentence in sentencesRows %}
+    {% set sentenceTitle = sentence.order | default('Pre-sentence') %}
+    {% set detailsHtml %}
+      {{ govukSummaryList({
+        classes: 'app-summary-list--auto-width',
+        rows: [
+          {
+            key: { html: '<span data-qa="mainOffenceLabel">Main offence</span>'},
+            value: { html: '<span data-qa="mainOffenceValue">' + sentence.mainOffence + '</span>'}
+          },
+          {
+            key: { html: '<span data-qa="orderLabel">Order</span>'},
+            value: { html: '<span data-qa="orderValue">' + sentenceTitle + '</span>'}
+          },
+          {
+            key: { html: '<span data-qa="requirementsLabel">Requirements</span>' },
+            value: { html: '<span data-qa="requirementsValue">' + (sentence.requirements | join('<br/>') | safe) + '</span>' }
+          } if not showLicenceRow ,
+          {
+            key: { html: '<span data-qa="licenceConditionsLabel">Licence conditions</span>' },
+            value: { html: '<span data-qa="licenceConditionsValue">' + licences + '</span>' }
+          } if showLicenceRow
+        ]
+      }) }}
+
+      <a href="#">View details</a>
+    {% endset %}
+
+    {% set sentencesTableRows = sentencesTableRows.concat([
+      [
+        {
+          html: govukDetails({
+            summaryText: sentenceTitle,
+            html: detailsHtml,
+            classes: 'govuk-!-margin-0',
+            attributes: { 'data-details-column-span': '' }
+          }),
+          attributes: { 'data-label': 'Sentence' }
+        },
+        { html: sentence.order.startDate | dateWithYear, attributes: { 'data-label': 'Start date' } },
+        { text: sentence.order.endDate | dateWithYear, attributes: { 'data-label': 'End date' } },
+        {
+          text: (sentence.order.length + (' month' if sentence.order.length == 1 else ' months')) if sentence.order.length else '',
+          attributes: { 'data-label': 'Length' }
+        },
+        { text: sentence.order.startDate | monthsOrDaysElapsed, attributes: { 'data-label': 'Time elapsed' } }
+      ]
+    ]) %}
+  {% endfor %}
+
+  {{ appSummaryCard({
+    titleText: 'Sentences' if numberOfSentences > 1 else 'Sentence',
+    headingLevel: 3,
+    classes: cardClasses,
+    attributes: { 'data-qa': 'sentenceCard' },
+    html: govukTable({
+      classes: 'mpop-table--responsive',
+      head: [
+        { text: 'Sentence' },
+        { text: 'Start date' },
+        { text: 'End date' },
+        { text: 'Length' },
+        { text: 'Time elapsed' }
+      ],
+      rows: sentencesTableRows
+    }),
+    actions: {
+      items: [
+        {
+          text: 'View all sentence information',
+          href: '/case/' + crn + '/sentence'
+        }
+      ]
+    }
+  }) }}
+
+{% else %}
+
+  {{ appSummaryCard({
+    titleText: 'Sentence',
+    headingLevel: 3,
+    classes: cardClasses,
+    attributes: {'data-qa': 'sentenceCard'},
+    html: govukSummaryList({
+      rows: [
+        {
+          key: { html: '<span data-qa="orderLabel">Order</span>'},
+          value: { html: '<span data-qa="orderValue">No active sentence</span>'}
+        }
+      ]
+    })
+  }) }}
+
+{% endif %}

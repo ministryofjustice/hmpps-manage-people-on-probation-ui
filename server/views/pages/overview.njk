@@ -527,132 +527,103 @@
     }) }}
   {% endif %}
 
-  {% set numberOfSentences = overview.sentences.length %}
+  {% if not flags.enableNewOverview %}
 
-  {% set noSentenceHtml %}
-    {{ govukSummaryList({
-      rows: [
-        {
-          key: { html: '<span data-qa="orderLabel">Order</span>'},
-          value: { html: '<span data-qa="orderValue">No active sentence</span>'}
-        }
-      ]
-    }) }}
-  {%- endset %}
+    {% set numberOfSentences = overview.sentences.length %}
 
-  {% set sentencesRows = [] %}
+    {% set noSentenceHtml %}
+      {{ govukSummaryList({
+        rows: [
+          {
+            key: { html: '<span data-qa="orderLabel">Order</span>'},
+            value: { html: '<span data-qa="orderValue">No active sentence</span>'}
+          }
+        ]
+      }) }}
+    {%- endset %}
 
-  {% if numberOfSentences > 0 %}
-    {% for sentence in overview.sentences %}
-      {% set hasLocationMonitoring = { hasLicenceConditionsLMData: false, hasRequirementsLMData: false } %}
-      {% set sentenceHtml %}
-        {% set order %}
-          {% set showLicenceRow = false %}
-          {% if sentence.order %}
-            {% if loop.first %}
-              <input type="hidden" id="sentence" name="sentence" value="{{ sentence.order.description }}">
-            {% endif %}
-            {% if locationMonitoringUri %}
-              {% set hasLocationMonitoring = sentence.eventNumber | checkLocationMonitoringByEventNumber(sentences) %}
-            {% endif %}
-            {{ sentence.order.description }}
-            {% if not flags.enableNewOverview %}
-              <br />
-              From {{ sentence.order.startDate | dateWithNoDay }} to {{ sentence.order.endDate | dateWithNoDay }}<br />
-              {{ sentence.order.startDate | monthsOrDaysElapsed }} elapsed
-            {% endif %}
-          {% else %}
-            No order details
-          {% endif %}
-        {% endset %}
-        {% set requirements %}
-          {% if sentence.rarDescription and hasLocationMonitoring.hasRequirementsLMData %}
-            {{ sentence.rarDescription }} <br />
-            Location Monitoring <a class="govuk-link" href="{{ locationMonitoringUri }}"
-                                   data-qa="requirementsEMDILink">View GPS location monitoring data</a>
-          {% elif sentence.rarDescription and not hasLocationMonitoring.hasRequirementsLMData %}
-            {{ sentence.rarDescription }}
-          {% elif not sentence.rarDescription and hasLocationMonitoring.hasRequirementsLMData %}
-            Location Monitoring <a class="govuk-link" href="{{ locationMonitoringUri }}"
-                                   data-qa="requirementsEMDILink">View GPS location monitoring data</a>
-          {% elif not sentence.rarDescription and not hasLocationMonitoring.hasRequirementsLMData %}
-            {% if flags.enableNewOverview %}
-              No data available
+    {% set sentencesRows = [] %}
+
+    {% if numberOfSentences > 0 %}
+      {% for sentence in overview.sentences %}
+        {% set hasLocationMonitoring = { hasLicenceConditionsLMData: false, hasRequirementsLMData: false } %}
+        {% set sentenceHtml %}
+          {% set order %}
+            {% set showLicenceRow = false %}
+            {% if sentence.order %}
+              {% if loop.first %}
+                <input type="hidden" id="sentence" name="sentence" value="{{ sentence.order.description }}">
+              {% endif %}
+              {% if locationMonitoringUri %}
+                {% set hasLocationMonitoring = sentence.eventNumber | checkLocationMonitoringByEventNumber(sentences) %}
+              {% endif %}
+              {{ sentence.order.description }}
+                <br />
+                From {{ sentence.order.startDate | dateWithNoDay }} to {{ sentence.order.endDate | dateWithNoDay }}<br />
+                {{ sentence.order.startDate | monthsOrDaysElapsed }} elapsed
             {% else %}
+              No order details
+            {% endif %}
+          {% endset %}
+          {% set requirements %}
+            {% if sentence.rarDescription and hasLocationMonitoring.hasRequirementsLMData %}
+              {{ sentence.rarDescription }} <br />
+              Location Monitoring <a class="govuk-link" href="{{ locationMonitoringUri }}"
+                                     data-qa="requirementsEMDILink">View GPS location monitoring data</a>
+            {% elif sentence.rarDescription and not hasLocationMonitoring.hasRequirementsLMData %}
+              {{ sentence.rarDescription }}
+            {% elif not sentence.rarDescription and hasLocationMonitoring.hasRequirementsLMData %}
+              Location Monitoring <a class="govuk-link" href="{{ locationMonitoringUri }}"
+                                     data-qa="requirementsEMDILink">View GPS location monitoring data</a>
+            {% elif not sentence.rarDescription and not hasLocationMonitoring.hasRequirementsLMData %}
               Details not available
             {% endif %}
-          {% endif %}
-          {% if flags.enableNewOverview %}
-            <br/>
-            <a href="/case/{{ crn }}/sentence?number={{ sentence.eventNumber }}#sentence">View more requirements details</a>
-          {% endif %}
+          {% endset %}
+          {% set licences %}
+            {% if hasLocationMonitoring.hasLicenceConditionsLMData %}
+              {% set showLicenceRow = true %}
+              Location Monitoring <a class="govuk-link" href="{{ locationMonitoringUri }}" data-qa="licencesEMDILink">
+              View GPS location monitoring data</a>
+            {% endif %}
+          {% endset %}
+          {% set mainOffence %}
+            {% if loop.first %}
+              <input type="hidden" id="mainOffence" name="mainOffence" value="{{ sentence.mainOffence.description }}">
+            {% endif %}
+            {{ sentence.mainOffence.description }}
+            {%- if sentence.additionalOffences.length > 0 %}
+              {%- switch sentence.additionalOffences.length -%}
+              {%- case 1 -%}
+                <br />1 additional offence
+              {%- default -%}
+                <br />{{ sentence.additionalOffences.length }} additional offences
+              {%- endswitch -%}
+            {% endif %}
+          {% endset %}
+          {{ govukSummaryList({
+            rows: [
+              {
+                key: { html: '<span data-qa="mainOffenceLabel">Main offence</span>'},
+                value: { html: '<span data-qa="mainOffenceValue">' + mainOffence + '</span>'}
+              },
+              {
+                key: { html: '<span data-qa="orderLabel">Order</span>'},
+                value: { html: '<span data-qa="orderValue">' + order + '</span>'}
+              },
+              {
+                key: { html: '<span data-qa="requirementsLabel">Requirements</span>' },
+                value: { html: '<span data-qa="requirementsValue">' + requirements + '</span>' }
+              } if not  showLicenceRow ,
+              {
+                key: { html: '<span data-qa="licenceConditionsLabel">Licence conditions</span>' },
+                value: { html: '<span data-qa="licenceConditionsValue">' + licences + '</span>' }
+              } if showLicenceRow
+            ]
+          }) }}
         {% endset %}
-        {% set licences %}
-          {% if hasLocationMonitoring.hasLicenceConditionsLMData %}
-            {% set showLicenceRow = true %}
-            Location Monitoring <a class="govuk-link" href="{{ locationMonitoringUri }}" data-qa="licencesEMDILink">
-            View GPS location monitoring data</a>
-          {% endif %}
-        {% endset %}
-        {% set mainOffence %}
-          {% if loop.first %}
-            <input type="hidden" id="mainOffence" name="mainOffence" value="{{ sentence.mainOffence.description }}">
-          {% endif %}
-          {{ sentence.mainOffence.description }}
-          {%- if sentence.additionalOffences.length > 0 %}
-            {%- switch sentence.additionalOffences.length -%}
-            {%- case 1 -%}
-              <br />1 additional offence
-            {%- default -%}
-              <br />{{ sentence.additionalOffences.length }} additional offences
-            {%- endswitch -%}
-          {% endif %}
-        {% endset %}
-        {{ govukSummaryList({
-          classes: 'app-summary-list--auto-width' if flags.enableNewOverview,
-          rows: [
-            {
-              key: { html: '<span data-qa="mainOffenceLabel">Main offence</span>'},
-              value: { html: '<span data-qa="mainOffenceValue">' + mainOffence + '</span>'}
-            },
-            {
-              key: { html: '<span data-qa="orderLabel">Order</span>'},
-              value: { html: '<span data-qa="orderValue">' + order + '</span>'}
-            },
-            {
-              key: { html: '<span data-qa="requirementsLabel">Requirements</span>' },
-              value: { html: '<span data-qa="requirementsValue">' + requirements + '</span>' }
-            } if not  showLicenceRow ,
-            {
-              key: { html: '<span data-qa="licenceConditionsLabel">Licence conditions</span>' },
-              value: { html: '<span data-qa="licenceConditionsValue">' + licences + '</span>' }
-            } if showLicenceRow
-          ]
-        }) }}
-      {% endset %}
 
-      {% set sentenceDesription = sentence.order.description | toSentenceDescription %}
+        {% set sentenceDesription = sentence.order.description | toSentenceDescription %}
 
-      {% if flags.enableNewOverview %}
-        {% set sentencesRows = sentencesRows.concat([[
-          {
-            html: govukDetails({
-              summaryText: sentenceDesription,
-              html: sentenceHtml,
-              classes: 'govuk-!-margin-0',
-              attributes: { 'data-details-column-span': '' }
-            }),
-            attributes: { 'data-label': 'Sentence' }
-          },
-          { html: sentence.order.startDate | dateWithYear, attributes: { 'data-label': 'Start date' } },
-          { text: sentence.order.endDate | dateWithYear, attributes: { 'data-label': 'End date' } },
-          {
-            text: (sentence.order.length + (' month' if sentence.order.length == 1 else ' months')) if sentence.order.length else '',
-            attributes: { 'data-label': 'Length' }
-          },
-          { text: sentence.order.startDate | monthsOrDaysElapsed, attributes: { 'data-label': 'Time elapsed' } }
-        ]]) %}
-      {% else %}
         {{ appSummaryCard({
           titleText: sentenceDesription,
           headingLevel: 3,
@@ -668,52 +639,21 @@
             ]
           }
         }) }}
-      {% endif %}
-    {%- endfor %}
-  {% elif not flags.enableNewOverview %}
-    {{ appSummaryCard({
-      titleText: 'Sentence',
-      headingLevel: 3,
-      classes: cardClasses,
-      attributes: {'data-qa': 'sentenceCard'},
-      html: noSentenceHtml
-    }) }}
-  {%- endif %}
+      {%- endfor %}
+    {% else %}
+      {{ appSummaryCard({
+        titleText: 'Sentence',
+        headingLevel: 3,
+        classes: cardClasses,
+        attributes: {'data-qa': 'sentenceCard'},
+        html: noSentenceHtml
+      }) }}
+    {%- endif %}
+
+  {% endif %}
 
   {% if flags.enableNewOverview %}
-    {% set sentencesHtml %}
-      {% if numberOfSentences == 0 %}
-        {{ noSentenceHtml | safe }}
-      {% else %}
-        {{ govukTable({
-          classes: 'mpop-table--responsive',
-          head: [
-            { text: 'Sentence' },
-            { text: 'Start date' },
-            { text: 'End date' },
-            { text: 'Length' },
-            { text: 'Time elapsed' }
-          ],
-          rows: sentencesRows
-        }) }}
-      {% endif %}
-    {% endset %}
-
-    {{ appSummaryCard({
-      titleText: 'Sentences' if numberOfSentences > 1 else 'Sentence',
-      headingLevel: 3,
-      classes: cardClasses,
-      attributes: { 'data-qa': 'sentenceCard' },
-      html: sentencesHtml,
-      actions: {
-        items: [
-          {
-            text: 'View all sentence information',
-            href: '/case/' + crn + '/sentence'
-          }
-        ]
-      }
-    }) }}
+    {% include "../partials/_overview-sentences-card.njk" %}
   {% endif %}
 
   {#  Activity and compliance card  #}

@@ -25,7 +25,7 @@ export const getSentencesOverviewRows = (
       order,
       additionalOffences,
     } = sentence
-    const { description, startDate, endDate, length } = order
+    const { description, startDate, endDate, length } = order ?? {}
     const requirements =
       sentenceDetails.find(s => s.eventNumber === eventNumber)?.requirements.map(r => r.description) || []
 
