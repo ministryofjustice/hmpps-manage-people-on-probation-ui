@@ -2,7 +2,7 @@
 {% from "govuk/components/summary-list/macro.njk" import govukSummaryList %}
 
 {% set checkin = params.checkin %}
-{# People already set up keep their status and manage link whatever the eligibility result, e.g. when they have no tier #}
+{# People already set up keep their status and manage link whatever the eligibility result #}
 {% set isRegistered = checkin.status in ['VERIFIED', 'INACTIVE'] %}
 
 {% if checkin.status === 'VERIFIED' %}
