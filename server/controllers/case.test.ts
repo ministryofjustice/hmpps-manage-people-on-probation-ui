@@ -23,7 +23,7 @@ import {
   mockSanIndicatorResponse,
   mockRiskData,
 } from './mocks'
-import { Overview } from '../data/model/overview'
+import { Overview, Sentence as SentenceOverview } from '../data/model/overview'
 import { Needs } from '../data/model/risk'
 import { checkAuditMessage } from './testutils'
 import {
@@ -43,6 +43,7 @@ import { getThroughcareRows } from '../utils/throughcare'
 import { SummaryListRow } from '../@types'
 import { Prisoner } from '../data/prisonerSearchApiClient'
 import { Sentence } from '../data/model/sentenceDetails'
+import { getSentencesOverviewRows, type SentencesOverviewRow } from '../utils/sentencesOverview'
 
 jest.mock('../data/masApiClient')
 jest.mock('../data/tokenStore/redisTokenStore')
@@ -74,14 +75,18 @@ jest.mock('../middleware/checkLocationMonitoring')
 jest.mock('../utils/throughcare')
 jest.mock('../utils/getCheckinEligibility')
 jest.mock('../utils/getUpcomingCheckinDetails')
+jest.mock('../utils/sentencesOverview')
 
 const token = { access_token: 'token-1', expires_in: 300 }
 const tokenStore = new TokenStore(null) as jest.Mocked<TokenStore>
 const crn = 'X000001'
 const noms = 'A1234BC'
-const mockOverview = {} as Overview
+const mockOverview = {
+  sentences: [] as SentenceOverview[],
+} as Overview
 const mockNeeds = {} as Needs
 const mockPrisoner: Prisoner = { status: 'ACTIVE IN', inOutStatus: 'IN', prisonName: 'Whatton' }
+const mockSentences: Sentence[] = []
 
 const overview: PersonalDetails = {
   name: {
@@ -178,6 +183,18 @@ const getThroughcareSpy = (getThroughcareRows as jest.MockedFunction<typeof getT
   unavailable: 'some',
 })
 
+const mockSentencesRows: SentencesOverviewRow[] = [
+  {
+    eventNumber: '1',
+    order: 'Custody > 12 months',
+    mainOffence: 'Fraud',
+    requirements: [],
+  },
+]
+const getSentencesOverviewRowsSpy = (
+  getSentencesOverviewRows as jest.MockedFunction<typeof getSentencesOverviewRows>
+).mockReturnValue(mockSentencesRows)
+
 const preloadActivitySearchSpy = jest
   .spyOn(MasApiClient.prototype, 'preloadActivitySearch')
   .mockImplementation(() => Promise.resolve(undefined))
@@ -186,6 +203,7 @@ const res = mockAppResponse({
   flags: { enable3MonthsOutcomes: true, enableNewOverview: true },
   tierCalculation: mockTierCalculation,
   prisoner: mockPrisoner,
+  sentences: mockSentences,
 })
 const renderSpy = jest.spyOn(res, 'render')
 
@@ -233,6 +251,7 @@ describe('caseController', () => {
       expect(overdueOutcomesSpy).toHaveBeenCalledWith(crn)
       expect(getProbationPractitionerSpy).toHaveBeenCalledWith(crn)
       expect(getThroughcareSpy).toHaveBeenCalledWith('token-1', noms, mockPrisoner, undefined)
+      expect(getSentencesOverviewRowsSpy).toHaveBeenCalledWith(mockOverview.sentences, mockSentences)
     })
 
     it('should render the case overview page', () => {
@@ -252,6 +271,7 @@ describe('caseController', () => {
         upcomingCheckin: mockUpcomingCheckin,
         throughcareRows: mockThroughcareRows,
         throughcareUnavailable: 'some',
+        sentencesRows: mockSentencesRows,
       })
     })
   })

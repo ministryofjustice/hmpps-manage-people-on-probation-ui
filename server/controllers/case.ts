@@ -11,6 +11,7 @@ import { existsInEMDI } from '../middleware/existsInEMDI'
 import logger from '../../logger'
 import { getThroughcareRows } from '../utils/throughcare'
 import { getCheckinEligibility } from '../utils/getCheckinEligibility'
+import { getSentencesOverviewRows } from '../utils/sentencesOverview'
 
 const caseController: Controller<readonly ['getCase'], void> = {
   getCase: hmppsAuthClient => {
@@ -80,6 +81,8 @@ const caseController: Controller<readonly ['getCase'], void> = {
         getUpcomingCheckinDetails(token, crn, offenderCheckinsByCRNResponse?.status),
         hasLocationMonitoringData ? existsInEMDI(crn, token) : undefined,
       ])
+      const sentencesRows = getSentencesOverviewRows(overview.sentences, res.locals.sentences)
+
       return res.render('pages/overview', {
         overview,
         needs,
@@ -98,6 +101,7 @@ const caseController: Controller<readonly ['getCase'], void> = {
         upcomingCheckin,
         throughcareRows: throughcare?.rows,
         throughcareUnavailable: throughcare?.unavailable,
+        sentencesRows,
       })
     }
   },

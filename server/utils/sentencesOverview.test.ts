@@ -1,6 +1,6 @@
 import { Sentence } from '../data/model/overview'
 import { Sentence as SentenceDetails } from '../data/model/sentenceDetails'
-import { sentenceOverviewRows } from './sentencesOverview'
+import { getSentencesOverviewRows } from './sentencesOverview'
 
 describe('Sentences overview', () => {
   describe('sentencesOverviewRows', () => {
@@ -48,7 +48,7 @@ describe('Sentences overview', () => {
         },
       ]
 
-      expect(sentenceOverviewRows(sentenceOverviews, sentenceDetails)).toEqual([
+      expect(getSentencesOverviewRows(sentenceOverviews, sentenceDetails)).toEqual([
         {
           eventNumber: '4',
           order: 'CJA - Deferred Sentence',

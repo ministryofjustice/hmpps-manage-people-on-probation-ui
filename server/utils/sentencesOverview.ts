@@ -2,7 +2,7 @@ import { Sentence } from '../data/model/overview'
 import { Sentence as SentenceDetails } from '../data/model/sentenceDetails'
 import { monthsOrDaysElapsed } from './monthsOrDaysElapsed'
 
-type SentencesOverviewRow = {
+export type SentencesOverviewRow = {
   eventNumber: string
   order: string
   startDate?: string
@@ -14,7 +14,7 @@ type SentencesOverviewRow = {
   requirements: string[]
 }
 
-export const sentenceOverviewRows = (
+export const getSentencesOverviewRows = (
   sentences: Sentence[],
   sentenceDetails: SentenceDetails[],
 ): SentencesOverviewRow[] =>
