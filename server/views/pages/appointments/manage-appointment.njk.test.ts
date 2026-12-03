@@ -33,7 +33,6 @@ type TestModel = {
   flags: {
     enableRescheduleFutureAppointmentWithOutcome?: boolean
     enableAppointmentPatchAlerts?: boolean
-    enableSparksAppointmentDetails?: boolean
   }
   deepLinkContactTypes: string[]
   personAppointment: PersonAppointment
@@ -530,14 +529,14 @@ describe('Manage an appointment', () => {
 
       describe('Regression: existing rows', () => {
         it('should still display the Attending and RAR activity rows when the SPARKS flag is off', () => {
-          const $ = render({ flags: { enableSparksAppointmentDetails: false } })
+          const $ = render()
           expect(getRow($, 'Attending').find('.govuk-summary-list__value').text()).toContain('Terry Jones')
           expect(getRow($, 'RAR activity').find('.govuk-summary-list__value').text()).toContain('Not provided')
           expect(getRow($, 'VISOR report')).toHaveLength(1)
         })
 
         it('should still display the Attending and RAR activity rows when the SPARKS flag is on', () => {
-          const $ = render({ flags: { enableSparksAppointmentDetails: true } })
+          const $ = render()
           expect(getRow($, 'Attending')).toHaveLength(1)
           expect(getRow($, 'RAR activity')).toHaveLength(1)
           expect(getRow($, 'VISOR report')).toHaveLength(1)
@@ -545,7 +544,6 @@ describe('Manage an appointment', () => {
 
         it('should display SPARKS delivered between Attending and RAR activity when the flag is on', () => {
           const $ = render({
-            flags: { enableSparksAppointmentDetails: true },
             personAppointment: { appointment: { isSparksAllowed: true, sparks: [] } as Activity } as PersonAppointment,
           })
           const allKeys = keys($)
@@ -555,38 +553,20 @@ describe('Manage an appointment', () => {
       })
 
       describe('SPARKS delivered row', () => {
-        it('should not display the row when the flag is off', () => {
-          const $ = render({
-            flags: { enableSparksAppointmentDetails: false },
-            personAppointment: { appointment: { isSparksAllowed: true, sparks } as Activity } as PersonAppointment,
-          })
-          expect(getRow($, 'SPARKS delivered')).toHaveLength(0)
-          expect($('[data-qa="appointmentDetails"]').text()).not.toContain('Budgeting')
-        })
-
-        it('should not display the row when the flag is undefined', () => {
-          const $ = render({
-            personAppointment: { appointment: { isSparksAllowed: true, sparks } as Activity } as PersonAppointment,
-          })
-          expect(getRow($, 'SPARKS delivered')).toHaveLength(0)
-        })
-
         it('should display the row when the flag is on and isSparksAllowed is true', () => {
           const $ = render({
-            flags: { enableSparksAppointmentDetails: true },
             personAppointment: { appointment: { isSparksAllowed: true, sparks: [] } as Activity } as PersonAppointment,
           })
           expect(getRow($, 'SPARKS delivered')).toHaveLength(1)
         })
 
         it('should not display the row when the flag is on but isSparksAllowed is not present', () => {
-          const $ = render({ flags: { enableSparksAppointmentDetails: true } })
+          const $ = render()
           expect(getRow($, 'SPARKS delivered')).toHaveLength(0)
         })
 
         it('should not display the row when the flag is on but isSparksAllowed is false', () => {
           const $ = render({
-            flags: { enableSparksAppointmentDetails: true },
             personAppointment: { appointment: { isSparksAllowed: false, sparks } as Activity } as PersonAppointment,
           })
           expect(getRow($, 'SPARKS delivered')).toHaveLength(0)
@@ -595,7 +575,6 @@ describe('Manage an appointment', () => {
 
         it('should display None when isSparksAllowed is true but sparks is null', () => {
           const $ = render({
-            flags: { enableSparksAppointmentDetails: true },
             personAppointment: {
               appointment: { isSparksAllowed: true, sparks: null } as Activity,
             } as PersonAppointment,
@@ -605,14 +584,13 @@ describe('Manage an appointment', () => {
 
         it('should display None when isSparksAllowed is true but sparks is undefined', () => {
           const $ = render({
-            flags: { enableSparksAppointmentDetails: true },
             personAppointment: { appointment: { isSparksAllowed: true } as Activity } as PersonAppointment,
           })
           expect(getRow($, 'SPARKS delivered').find('.govuk-summary-list__value').text().trim()).toBe('None')
         })
 
         it('should still display the other rows when the SPARKS row is hidden', () => {
-          const $ = render({ flags: { enableSparksAppointmentDetails: true } })
+          const $ = render()
           expect(getRow($, 'SPARKS delivered')).toHaveLength(0)
           expect(getRow($, 'Attending')).toHaveLength(1)
           expect(getRow($, 'RAR activity')).toHaveLength(1)
@@ -620,7 +598,6 @@ describe('Manage an appointment', () => {
 
         it('should display None when sparks is an empty array', () => {
           const $ = render({
-            flags: { enableSparksAppointmentDetails: true },
             personAppointment: { appointment: { isSparksAllowed: true, sparks: [] } as Activity } as PersonAppointment,
           })
           expect(getRow($, 'SPARKS delivered').find('.govuk-summary-list__value').text().trim()).toBe('None')
@@ -628,7 +605,6 @@ describe('Manage an appointment', () => {
 
         it('should display a single spark description', () => {
           const $ = render({
-            flags: { enableSparksAppointmentDetails: true },
             personAppointment: {
               appointment: {
                 isSparksAllowed: true,
@@ -643,7 +619,6 @@ describe('Manage an appointment', () => {
 
         it('should display multiple spark descriptions separated by commas', () => {
           const $ = render({
-            flags: { enableSparksAppointmentDetails: true },
             personAppointment: { appointment: { isSparksAllowed: true, sparks } as Activity } as PersonAppointment,
           })
           expect(getRow($, 'SPARKS delivered').find('.govuk-summary-list__value').text().trim()).toBe(
@@ -653,7 +628,6 @@ describe('Manage an appointment', () => {
 
         it('should display the change link for an MPOP managed appointment', () => {
           const $ = render({
-            flags: { enableSparksAppointmentDetails: true },
             personAppointment: {
               appointment: { deliusManaged: false, isSparksAllowed: true, sparks: [] } as Activity,
             } as PersonAppointment,
