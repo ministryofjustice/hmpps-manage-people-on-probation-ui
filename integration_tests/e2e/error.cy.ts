@@ -3,6 +3,9 @@ import { statusErrors } from '../../server/properties/statusErrors'
 import IndexPage from '../pages'
 
 context('Status errors', () => {
+  beforeEach(() => {
+    cy.task('resetMocks')
+  })
   it('500 page is rendered', () => {
     cy.task('stubPersonalDetails500Response')
     cy.visit('/case/X000001', { failOnStatusCode: false })

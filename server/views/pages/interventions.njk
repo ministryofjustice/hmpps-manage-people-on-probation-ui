@@ -8,9 +8,13 @@
 {% block beforeContent %}
     {{ govukBreadcrumbs({
       items: [
+       {
+            text: "Home",
+            href: "/"
+        },
         {
-          text: "Cases",
-          href: "/case"
+          text: "Case",
+          href: "/search/case"
         },
         {
           text: headerPersonName.forename + ' ' + headerPersonName.surname,
@@ -25,7 +29,7 @@
 {% endblock %}
 
 {% block pageContent %}
-    {% if (interventions[0] === undefined) 
+    {% if (interventions[0] === undefined)
         or(interventions.length === 0) %}
         <p>There may be interventions in place but we cannot yet display them. <a href="{{ deliusDeepLinkUrl('ContactList', crn) }}" target="_blank" rel="external noopener noreferrer">Search the contact log on NDelius (opens in new tab)</a>.</p>
     {% else %}

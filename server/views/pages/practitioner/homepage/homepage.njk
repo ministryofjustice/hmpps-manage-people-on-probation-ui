@@ -6,23 +6,48 @@
 
 {% set filter = "PAST_THREE_MONTHS" if flags.enable3MonthsOutcomes else "PAST_TWO_YEARS" %}
 
+{% set hideUserNavigation = true %}
+{% set pageTitle = makePageTitle({ pageHeading: "Practitioner" }) %}
+{% set mainClasses = "app-container govuk-body" %}
+
+{% block beforeContent %}
+    {{ govukBreadcrumbs({
+        items: [
+        {
+            text: "Home",
+            href: "/"
+        },
+        {
+          text: "Practitioner",
+          href: "/search/practitioner",
+          attributes: { "data-ai-id": "breadcrumbSearchLink" }
+        },
+        {
+            text: practitionerUsername
+        }
+        ]
+    }) }}
+{% endblock %}
+
 {% block header %}
-  {% include "../../partials/prob_fe_header.njk" %}
+  {% include "../../../partials/prob_fe_header.njk" %}
+  {% include "../../../partials/_user_navigation_practitioner.njk" %}
   {% block banner %}{% endblock %}
   <div class="govuk-width-container">
-  {% include "../../partials/_error-alerts.njk" %}
+    {% include "../../partials/_error-alerts.njk" %}
   </div>
   <div class="dps-header">
-  <div class="govuk-width-container">
-    <h1 class="govuk-heading-l" data-qa="pageHeading">Manage people on probation</h1>
+    <div class="govuk-width-container">
+      <h1 class="govuk-heading-l" data-qa="pageHeading">Manage people on probation</h1>
+    </div>
   </div>
-</div>
-<div class="dps-homepage-search">
-  <div class="govuk-width-container">
-    {{ appSearch('/search', csrfToken) }}
+  <div class="dps-homepage-search">
+    <div class="govuk-width-container">
+      {{ appSearch('/search/case', csrfToken, isPractitioner, practitionerUsername) }}
+    </div>
   </div>
-</div>
 {% endblock %}
+
 
 {% block containerStart %}
 {% block beforeContent %}{% endblock %}
@@ -53,7 +78,7 @@
             html: 'My upcoming appointments'
         },
         afterHeading: {
-          html: '<span class="govuk-accordion__section-heading visibility-hidden" aria-hidden="true">My upcoming appointments</span><a class="govuk-body govuk-link govuk-link--no-visited-state govuk-!-margin-bottom-0 govuk-!-margin-left-9" href="/caseload/appointments/upcoming">View all upcoming appointments</a>'  if upcomingAppointments.length else ''
+          html: '<span class="govuk-accordion__section-heading visibility-hidden" aria-hidden="true">My upcoming appointments</span><a class="govuk-body govuk-link govuk-link--no-visited-state govuk-!-margin-bottom-0 govuk-!-margin-left-9" href="/practitioner/' + practitionerUsername + '/appointments/upcoming">View all upcoming appointments</a>'  if upcomingAppointments.length else ''
         },
         content: {
             html: appointmentsTable
@@ -75,7 +100,7 @@
             html: 'Outcomes to log' + (' (' + appointmentsRequiringOutcomeCount + ')' if appointmentsRequiringOutcome.length else '')
         },
         afterHeading: {
-          html: '<span class="govuk-accordion__section-heading visibility-hidden" aria-hidden="true">Outcomes to log' + (' (' + appointmentsRequiringOutcomeCount + ')' if appointmentsRequiringOutcome.length else '') + ' </span>' +  ('<a class="govuk-body govuk-link govuk-link--no-visited-state govuk-!-margin-bottom-0 govuk-!-margin-left-9" href="/caseload/appointments/no-outcome?outcomeFilter=' + filter + '">Log more outcomes</a>' if appointmentsRequiringOutcome.length else '')
+          html: '<span class="govuk-accordion__section-heading visibility-hidden" aria-hidden="true">Outcomes to log' + (' (' + appointmentsRequiringOutcomeCount + ')' if appointmentsRequiringOutcome.length else '') + ' </span>' +  ('<a class="govuk-body govuk-link govuk-link--no-visited-state govuk-!-margin-bottom-0 govuk-!-margin-left-9" href="/practitioner/' + practitionerUsername + '/appointments/no-outcome?outcomeFilter=' + filter + '">Log more outcomes</a>' if appointmentsRequiringOutcome.length else '')
         },
         content: {
             html: outcomesTable
@@ -97,7 +122,7 @@
         html: 'My enforcement actions'
       },
         afterHeading: {
-        html: '<span class="govuk-accordion__section-heading visibility-hidden" aria-hidden="true">My enforcement actions</span><a class="govuk-body govuk-link govuk-link--no-visited-state govuk-!-margin-bottom-0 govuk-!-margin-left-9" href="/caseload/appointments/enforcement-actions">View all enforcement actions</a>'  if enforcementActions.length else ''
+        html: '<span class="govuk-accordion__section-heading visibility-hidden" aria-hidden="true">My enforcement actions</span><a class="govuk-body govuk-link govuk-link--no-visited-state govuk-!-margin-bottom-0 govuk-!-margin-left-9" href="/practitioner/' + practitionerUsername + '/appointments/enforcement-actions">View all enforcement actions</a>'  if enforcementActions.length else ''
       },
         content: {
         html: myEnforcementActionsTable

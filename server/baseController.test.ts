@@ -34,8 +34,8 @@ describe('baseController', () => {
     expect(res.locals.applicationInsightsTraceId).toBe('test-trace-id')
   })
 
-  it('sets home to true when the url has no path segments', () => {
-    const req = { url: '/' } as Request
+  it('sets home to true when the url is practitioner homepage', () => {
+    const req = { url: '/practitioner/USER1/' } as Request
     const res = getResponse()
 
     baseController()(req, res, next)
@@ -45,8 +45,8 @@ describe('baseController', () => {
     expect(res.locals.search).toBe(false)
   })
 
-  it('sets cases to true when the url starts with /case', () => {
-    const req = { url: '/case/X123456/overview' } as Request
+  it('sets cases to true when the url is a caselist', () => {
+    const req = { url: '/practitioner/USER1/caselist' } as Request
     const res = getResponse()
 
     baseController()(req, res, next)

@@ -10,17 +10,20 @@ context('Sentence', () => {
     const breadCrumbElement = '.govuk-breadcrumbs__list-item'
 
     page.assertTextElementAtIndex('.govuk-caption-l', 0, 'Previous orders')
-    page.assertAnchorElementAtIndex(breadCrumbElement, 0, '/case')
-    page.assertTextAtElementAtIndex(breadCrumbElement, 0, 'Cases')
+    page.assertAnchorElementAtIndex(breadCrumbElement, 0, '/')
+    page.assertTextAtElementAtIndex(breadCrumbElement, 0, 'Home')
 
-    page.assertAnchorElementAtIndex(breadCrumbElement, 1, '/case/X000001')
-    page.assertTextAtElementAtIndex(breadCrumbElement, 1, 'Caroline Wolff')
+    page.assertAnchorElementAtIndex(breadCrumbElement, 1, '/search/case')
+    page.assertTextAtElementAtIndex(breadCrumbElement, 1, 'Case')
 
-    page.assertAnchorElementAtIndex(breadCrumbElement, 2, '/case/X000001/sentence')
-    page.assertTextAtElementAtIndex(breadCrumbElement, 2, 'Sentence')
+    page.assertAnchorElementAtIndex(breadCrumbElement, 2, '/case/X000001')
+    page.assertTextAtElementAtIndex(breadCrumbElement, 2, 'Caroline Wolff')
 
-    page.assertAnchorElementAtIndex(breadCrumbElement, 3, '/case/X000001/sentence/previous-orders')
-    page.assertTextAtElementAtIndex(breadCrumbElement, 3, 'Previous orders')
+    page.assertAnchorElementAtIndex(breadCrumbElement, 3, '/case/X000001/sentence')
+    page.assertTextAtElementAtIndex(breadCrumbElement, 3, 'Sentence')
+
+    page.assertAnchorElementAtIndex(breadCrumbElement, 4, '/case/X000001/sentence/previous-orders')
+    page.assertTextAtElementAtIndex(breadCrumbElement, 4, 'Previous orders')
 
     page.assertPageElementAtIndexWithin('section', 0, 'h2', 0, 'Offence')
     page.assertPageElementAtIndexWithin('section', 0, 'dt', 0, 'Main offence')

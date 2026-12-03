@@ -1,12 +1,12 @@
 import * as cheerio from 'cheerio'
-import { createNunjucksTestEnv } from '../../../testutils/nunjucksTestEnv'
+import { createNunjucksTestEnv } from '../../../../testutils/nunjucksTestEnv'
 
 const render = (input: Record<string, unknown>) => {
   const env = createNunjucksTestEnv()
-  return env.render('pages/homepage-old/_outcomes.njk', input)
+  return env.render('pages/practitioner/homepage-old/_outcomes.njk', input)
 }
 
-describe('pages/homepage-old/_outcomes.njk', () => {
+describe('pages/practitioner/homepage-old/_outcomes.njk', () => {
   it('renders the feature disabled message when disableUserAppointments is set', () => {
     const html = render({ outcomes: [], disableUserAppointments: true })
     const $ = cheerio.load(html)

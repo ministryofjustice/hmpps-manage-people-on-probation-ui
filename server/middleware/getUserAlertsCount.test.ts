@@ -37,6 +37,7 @@ const mockResponse = ({ enableAlertsCountCaching = true, alertsCleared = null } 
       enableAlertsCountCaching,
     },
     alertsCleared,
+    hasCaseload: true,
   }
   return mockAppResponse(locals)
 }
@@ -73,7 +74,7 @@ describe('/middleware/getUserAlertsCount', () => {
 
   describe('when the enableAlertsCountApi flag is on', () => {
     const req = httpMocks.createRequest()
-    const res = mockAppResponse({ flags: { enableAlertsCountApi: true } })
+    const res = mockAppResponse({ flags: { enableAlertsCountApi: true }, hasCaseload: true })
 
     it('should assign the alerts count to res.locals.alertsCount using the count endpoint', async () => {
       await getUserAlertsCount(hmppsAuthClient)(req, res, nextSpy)

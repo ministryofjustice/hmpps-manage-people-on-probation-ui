@@ -3,7 +3,7 @@ import superagent, { SuperAgentRequest } from 'superagent'
 const stubEmptyHomepage = (): SuperAgentRequest =>
   superagent.post('http://localhost:9091/__admin/mappings').send({
     request: {
-      urlPathPattern: '/delius/user/USER1/homepage',
+      urlPathPattern: '/delius/user/.*/homepage',
       method: 'GET',
     },
     response: {
@@ -22,7 +22,7 @@ const stubEmptyHomepage = (): SuperAgentRequest =>
 const stubEmptyAppointments = (): SuperAgentRequest =>
   superagent.post('http://localhost:9091/__admin/mappings').send({
     request: {
-      urlPathPattern: '/mas/v2/user/USER1/appointments',
+      urlPathPattern: '/mas/v2/user/.*/appointments',
       method: 'GET',
     },
     response: {
@@ -46,7 +46,7 @@ const stubEmptyAppointments = (): SuperAgentRequest =>
 const stubEmptyEnforcementContacts = (): SuperAgentRequest =>
   superagent.post('http://localhost:9091/__admin/mappings').send({
     request: {
-      urlPathPattern: '/mas/contact/USER1/enforcements',
+      urlPathPattern: '/mas/contact/.*/enforcements',
       method: 'GET',
     },
     response: {
@@ -67,7 +67,7 @@ const stubEmptyEnforcementContacts = (): SuperAgentRequest =>
 const stubEnforcementsTimeout = (): SuperAgentRequest =>
   superagent.post('http://localhost:9091/__admin/mappings').send({
     request: {
-      urlPathPattern: '/mas/contact/USER1/enforcements',
+      urlPathPattern: '/mas/contact/.*/enforcements',
       method: 'GET',
     },
     response: {
@@ -89,7 +89,7 @@ const stubEnforcementsTimeout = (): SuperAgentRequest =>
 const stubHomepageTimeout = (): SuperAgentRequest =>
   superagent.post('http://localhost:9091/__admin/mappings').send({
     request: {
-      urlPathPattern: '/delius/user/USER1/homepage',
+      urlPathPattern: '/delius/user/.*/homepage',
       method: 'GET',
     },
     response: {
@@ -110,7 +110,7 @@ const stubHomepageTimeout = (): SuperAgentRequest =>
 const stubAppointmentTimeout = (): SuperAgentRequest =>
   superagent.post('http://localhost:9091/__admin/mappings').send({
     request: {
-      urlPathPattern: '/mas/v2/user/USER1/appointments',
+      urlPathPattern: '/mas/v2/user/.*/appointments',
       method: 'GET',
     },
     response: {

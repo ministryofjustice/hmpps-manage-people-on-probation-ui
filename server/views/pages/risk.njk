@@ -5,7 +5,7 @@
 {% from "../_components/predictor-timeline-item/macro.njk" import predictorTimelineItem %}
 
 {% set currentNavSection = 'risk' %}
-{% set currentSectionName = 'Risk' if not sentencePlan.showLink and not sentencePlan.showText else 
+{% set currentSectionName = 'Risk' if not sentencePlan.showLink and not sentencePlan.showText else
     'Risk and plan' %}
 {% set riskPage = true %}
 {% set pageTitle = makePageTitle({pageHeading: currentSectionName}) %}
@@ -72,8 +72,12 @@
     {{ govukBreadcrumbs({
         items: [
             {
-                text: "Cases",
-                href: "/case"
+                text: "Home",
+                href: "/"
+            },
+            {
+                text: "Case",
+                href: "/search/case"
             },
             {
                 text: headerPersonName.forename + ' ' + headerPersonName.surname,

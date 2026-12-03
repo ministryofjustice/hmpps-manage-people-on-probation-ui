@@ -31,7 +31,7 @@ export default function setUpAuth(): Router {
 
   router.get('/sign-in/callback', function signInCallback(req, res, next) {
     passport.authenticate('oauth2', {
-      successReturnToOrRedirect: req.session.returnTo ?? '/',
+      successReturnToOrRedirect: req.session.returnTo ?? '/login',
       failureRedirect: '/autherror',
     })(req, res, next)
   })

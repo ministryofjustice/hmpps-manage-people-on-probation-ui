@@ -4,7 +4,7 @@ import { WiremockMapping } from '../../integration_tests/utils'
 const getStub = (): WiremockMapping => {
   const mapping: WiremockMapping = {
     request: {
-      urlPathPattern: '/mas/contact/USER1/enforcements',
+      urlPathPattern: '/mas/contact/.*/enforcements',
       method: 'GET',
     },
     response: {

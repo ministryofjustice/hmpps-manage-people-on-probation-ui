@@ -2,7 +2,7 @@
   "mappings": [
     {
       "request": {
-        "urlPathPattern": "/mas/contact/USER1/enforcements",
+        "urlPathPattern": "/mas/contact/.*/enforcements",
         "method": "GET"
       },
       "response": {

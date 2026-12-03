@@ -208,6 +208,7 @@ interface Locals {
   searchRequest?: ProbationSearchRequest
   searchResults?: ProbationSearchResults
   prisoner?: Prisoner
+  hasCaseload: boolean
 }
 
 export interface AppointmentOutcomeSentence {

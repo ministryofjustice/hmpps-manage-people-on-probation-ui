@@ -1,0 +1,107 @@
+{% extends "../../partials/layout.njk" %}
+
+{% set title = 'Search for a practitioner' %}
+{% set hideUserNavigation = true %}
+{% set pageTitle = makePageTitle({ pageHeading: "Practitioner Search" }) %}
+{% set mainClasses = "app-container govuk-body" %}
+
+{% block beforeContent %}
+    {{ govukBreadcrumbs({
+        items: [
+        {
+            text: "Home",
+            href: "/"
+        },
+        {
+            text: "Practitioner",
+            attributes: { "data-ai-id": "breadcrumbSearchLink" }
+        }
+        ]
+    }) }}
+{% endblock %}
+
+{% block content %}
+  <div id="main-content" class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+
+    {% block heading %}
+        {% if title %}
+            <h2 class="govuk-heading-l govuk-!-margin-bottom-6" data-qa="pageHeading">
+            {{ title }}
+            </h2>
+        {% endif %}
+    {% endblock %}
+
+    {% block primary %}
+        <form method="post" autocomplete="off" action="{{ action if action else paths.current }}"{% if multipartForm %} enctype="multipart/form-data"{% endif %} {% if formId %} id="{{ formIdName }}"{% endif %}>
+            <input type="hidden" id="uri_ref" value="/search/practitioner">
+            {% set providerItems = [] %}
+            {% for provider in userProviders %}
+                {% set providerItems = (providerItems.push({value: provider.code, text: provider.name, selected: provider.selected}), providerItems) %}
+            {% endfor %}
+
+            {% set teamItems = [] %}
+            {% for team in userTeams %}
+                {% set teamItems = (teamItems.push({value: team.code, text: team.description, selected: team.selected}), teamItems) %}
+            {% endfor %}
+
+            {% set userItems = [] %}
+            {% for user in userStaff %}
+                {% set userItems = (userItems.push({value: user.username, text: user.nameAndRole, selected: user.selected}), userItems) %}
+            {% endfor %}
+            <div id="update-announcer" aria-live="polite" class="govuk-visually-hidden"></div>
+
+            {{ govukSelect({
+                label: { text: "Select region" },
+                items: providerItems,
+                attributes: {
+                    'data-qa': 'providerCode'
+                }
+            } | decorateFormAttributes(['search', 'practitioner', 'providerCode'])) }}
+
+            {{ govukSelect({
+                label: { text: "Select team" },
+                items: teamItems,
+                attributes: {
+                    'data-qa': 'teamCode'
+                }
+            } | decorateFormAttributes(['search', 'practitioner', 'teamCode'])) }}
+
+            {{ govukSelect({
+                label: { text: "Select name" },
+                items: userItems,
+                attributes: {
+                    'data-qa': 'username'
+                }
+            } | decorateFormAttributes(['search', 'practitioner', 'username'])) }}
+
+            <div class="govuk-button-group">
+                {{ govukButton({
+                    html: 'Update options',
+                    id: 'update-btn',
+                    name: 'update-btn',
+                    classes: "govuk-button--secondary",
+                    attributes: {
+                        'data-qa': 'update-btn',
+                        'formmethod': 'get',
+                        'formAction': 'attendance'
+                    }
+                }) }}
+                {{ govukButton({
+                    html: buttonText if buttonText else 'Continue',
+                    isStartButton: buttonText === 'Start now',
+                    id: submitButtonId if submitButtonId else 'submit-btn',
+                    name: '_csrf',
+                    value: csrfToken,
+                    attributes: {
+                    'data-qa': 'submit-btn'
+                    }
+                }) }}
+            </div>
+        </form>
+
+    {% endblock %}
+
+    </div>
+  </div>
+{% endblock %}

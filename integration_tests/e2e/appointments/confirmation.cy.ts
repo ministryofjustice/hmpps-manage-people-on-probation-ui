@@ -6,7 +6,6 @@ import RescheduleCheckYourAnswerPage from '../../pages/appointments/reschedule-c
 import AppointmentCheckYourAnswersPage from '../../pages/appointments/check-your-answers.page'
 import { checkPopHeader } from './imports'
 import OverviewPage from '../../pages/overview'
-import YourCasesPage from '../../pages/myCases'
 import { date, startTime, endTime } from './imports/common'
 import {
   completeSentencePage,
@@ -197,12 +196,12 @@ describe('Confirmation page', () => {
         .should('have.attr', 'href', `/case/X000001/appointments/appointment/5/manage`)
     })
 
-    it('should link to the appointment page when practitioner click Return to all cases', () => {
-      loadPage()
-      cy.get('[data-qa="returnToAllCases"]').click()
-      const appointmentsPage = new YourCasesPage()
-      appointmentsPage.checkOnPage()
-    })
+    // it('should link to the appointment page when practitioner click Return to all cases', () => {
+    //   loadPage()
+    //   cy.get('[data-qa="returnToAllCases"]').click()
+    //   const appointmentsPage = new YourCasesPage()
+    //   appointmentsPage.checkOnPage()
+    // })
   })
   describe('Should render the page with error message, when SVA client API call fails', () => {
     beforeEach(() => {

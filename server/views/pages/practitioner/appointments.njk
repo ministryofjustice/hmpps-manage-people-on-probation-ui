@@ -1,0 +1,174 @@
+{% extends "../../partials/layout.njk" %}
+{% set title = 'Upcoming appointments' if type == 'upcoming' else
+    'Outcomes to log' %}
+{% set pageTitle = makePageTitle({pageHeading: title}) %}
+
+{% set hideUserNavigation = true %}
+{% set mainClasses = "app-container govuk-body" %}
+
+{% block beforeContent %}
+    {{ govukBreadcrumbs({
+        items: [
+        {
+            text: "Home",
+            href: "/"
+        },
+        {
+        text: "Practitioner",
+        href: "/search/practitioner",
+        attributes: { "data-ai-id": "breadcrumbSearchLink" }
+        },
+        {
+            text: practitionerUsername,
+            href: '/practitioner/' + practitionerUsername
+        },
+        {
+            text: "Upcoming appointments" if type === 'upcoming' else "Outcomes to log"
+        }
+        ]
+    }) }}
+{% endblock %}
+
+{% block header %}
+  {% include "../../partials/prob_fe_header.njk" %}
+  {% include "../../partials/_user_navigation_practitioner.njk" %}
+  {% block banner %}{% endblock %}
+{% endblock %}
+
+
+{% block content %}
+    {% if type === 'upcoming'%}
+    <div class="govuk-grid-row">
+        <div class="govuk-grid-column-full">
+            <h1 class="govuk-heading-l" data-qa="pageHeading">{{ title }}</h1>
+    {% elseif flags.enable3MonthsOutcomes %}
+     <h1 class="govuk-heading-l" data-qa="pageHeading">{{ title }}</h1>
+     <div class="govuk-grid-row govuk-!-margin-top-4">
+    <div class="govuk-grid-column-one-quarter govuk-!-margin-left-0">
+        {% include "../../partials/_outcome-filters.njk" %}
+    </div>
+    <div class="govuk-grid-column-three-quarters">
+    {% else %}
+          <h1 class="govuk-heading-l" data-qa="pageHeading">{{ title }}</h1>
+            <div>
+    {% endif %}
+
+            {% if userSchedule.appointments.length > 0 %}
+                {% set rows = [] %}
+                {% for appointment in userSchedule.appointments %}
+                    {% set displayName = appointment.displayName if appointment.displayName else appointment.type %}
+                    {% set appointmentDescription = appointment.description + ' - ' + displayName if appointment.description else displayName %}
+                    {% set fullName %}
+                    {{ appointment.caseName.surname }}, {{ appointment.caseName.forename }}
+                    {% endset %}
+                    {% set otherSentencesLink = '' %}
+                    {% if appointment.numberOfAdditionalSentences > 0 %}
+                        {% set otherSentencesLink = '<br><a href="/case/' + appointment.crn + '/sentence">+ ' + (
+                        appointment.numberOfAdditionalSentences) + ' more</a>' %}
+                    {% endif %}
+                    {% set columns = [
+                        { html: '<a class="govuk-!-font-weight-bold" href="/case/' + appointment.crn + '">' + fullName + '</a>
+                                  <br><span class="govuk-!-font-weight-bold secondary-text">' + appointment.crn + '</span>', attributes: { 'data-sort-value': appointment.caseName.surname } },
+                        { html: appointment.dob | dateWithYear + "<br><span class='secondary-text'>Age " + appointment.dob | yearsSince + "</span>", attributes: { "data-sort-value": appointment.birthdate.year } },
+                        { html: appointment.latestSentence + otherSentencesLink }
+                ] %}
+                    {% set appointmentCol = [] %}
+                    {% if type == 'upcoming' %}
+                        {% set appointmentCol = [
+{ html: '<a class="govuk-link" href="/case/' + appointment.crn + '/appointments/appointment/' + appointment.id + '/manage?back=' + url + '">' + appointmentDescription | toSentenceCase + '</a>',
+                          attributes: { "data-sort-value": appointment.type  }
+                        }
+                ]
+                %}
+                    {% endif %}
+                    {% set dateCol = [
+{
+   html: appointment.startDateTime | dateWithYear + "</br><span class='secondary-text'>" + appointment.startDateTime | govukTime + (" to " + appointment.endDateTime | govukTime if appointment.endDateTime) + "</span>",
+                            format: "numeric",
+                            classes: "govuk-!-text-align-left",
+                            attributes: { "data-sort-value": appointment.startDateTime }
+                        }
+                       ] %}
+
+                    {% set actionCol = [] %}
+                    {% if type == 'no-outcome' %}
+                        {% if appointment.deliusManaged %}
+                            {% set actionCol = [
+    { html: '<a href="' + deliusDeepLinkUrl('UpdateContact', appointment.crn, appointment.id) + '" target="_blank" rel="external noopener noreferrer">Manage on NDelius<span class="govuk-visually-hidden"> (opens in new tab)</span></a>'}
+                            ]
+                            %}
+                        {% else %}
+                            {% set actionCol = [
+    { html: '<a href="/case/' + appointment.crn + '/appointments/appointment/' + appointment.id + '/manage?back=' + url + '" rel="external noopener noreferrer">Manage</a>'}
+                            ]
+                            %}
+                        {% endif %}
+                    {% endif %}
+                    {% set newRow = columns | concat(appointmentCol) | concat(dateCol) | concat(actionCol) %}
+                    {% set rows = (rows.push(newRow), rows) %}
+
+                {% endfor %}
+
+                {% set mainColHeads = [
+ {
+                        text: "Name / CRN",
+                        attributes: { "aria-sort": sortBy.name, "data-sort-name": "name", "data-sort-action": sortUrl }
+                    },
+                    {
+                        text: "DOB / Age",
+                        attributes: { "aria-sort": sortBy.dob, "data-sort-name": "dob", "data-sort-action": sortUrl  },
+                        classes: "nowrap"
+                    },
+                    {
+                        text: "Sentence",
+                        attributes: { "aria-sort": sortBy.sentence, "data-sort-name": "sentence", "data-sort-action": sortUrl  }
+                    }
+] %}
+
+                {% set appointmentColHead = [] %}
+                {% if type == 'upcoming' %}
+                    {% set appointmentColHead = [
+    {
+      text: "Appointment",
+      attributes: { "aria-sort": sortBy.appointment, "data-sort-name": "appointment", "data-sort-action": sortUrl  }
+                    }
+] %}
+                {% endif %}
+                {% set dateColHead = [
+     {
+                        text: "Date and time",
+                        attributes: { "aria-sort": sortBy.date, "data-sort-name": "date", "data-sort-action": sortUrl  }
+                    }
+] %}
+                {% set actionColHead = [] %}
+                {% if type == 'no-outcome' %}
+                    {% set actionColHead = [
+                        {
+                            text: "Action"
+                        }
+                    ] %}
+                {% endif %}
+
+                {% set head = mainColHeads | concat(appointmentColHead) | concat(dateColHead) | concat(actionColHead) %}
+                {%- from "govuk/components/table/macro.njk" import govukTable -%}
+                {%- from "moj/components/scrollable-pane/macro.njk" import mojScrollablePane -%}
+                {% call mojScrollablePane({ label: title + " table" }) %}
+                    {{ govukTable({
+                attributes: {
+                    'data-module': 'moj-backend-sortable-table'
+                },
+                caption: 'Column headers with buttons are sortable',
+                captionClasses: 'govuk-visually-hidden',
+                head: head,
+                rows: rows
+            }) }}
+                {% endcall %}
+                {% if pagination.items | length > 1 %}
+                    {{ govukPagination({ previous: { href: pagination.prev }, next: { href: pagination.next }, items: pagination.items }) }}
+                {% endif %}
+            </div>
+        {% elif noResults %}
+            <p>{{noResults}}</p>
+        {% endif %}
+    </div>
+{% endblock %}

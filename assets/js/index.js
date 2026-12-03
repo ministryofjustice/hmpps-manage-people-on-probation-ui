@@ -85,6 +85,9 @@ const attendanceSelectors = () => {
     Object.entries(query).forEach(([key, value]) => {
       if (value) search.set(key, value)
     })
+    if (!uuid) {
+      return `/search/practitioner?${search.toString()}`
+    }
     return `/case/${encodeURIComponent(crn)}/arrange-appointment/${encodeURIComponent(uuid)}/attendance?${search.toString()}`
   }
   if (providerSelect) {
@@ -99,7 +102,10 @@ const attendanceSelectors = () => {
       const urlParts = location.href.split('?')[0].split('/')
       const crn = urlParts[4]
       const uuid = urlParts[6]
-      const baseUrl = `/case/${crn}/arrange-appointment/${uuid}/attendance/filter`
+      let baseUrl = '/search/practitioner/filter'
+      if (uuid) {
+        baseUrl = `/case/${crn}/arrange-appointment/${uuid}/attendance/filter`
+      }
       fetch(`${baseUrl}?providerCode=${encodeURIComponent(value)}`, {
         method: 'POST',
         headers: {
@@ -145,7 +151,10 @@ const attendanceSelectors = () => {
       const urlParts = location.href.split('?')[0].split('/')
       const crn = urlParts[4]
       const uuid = urlParts[6]
-      const baseUrl = `/case/${crn}/arrange-appointment/${uuid}/attendance/filter`
+      let baseUrl = '/search/practitioner/filter'
+      if (uuid) {
+        baseUrl = `/case/${crn}/arrange-appointment/${uuid}/attendance/filter`
+      }
       fetch(
         `${baseUrl}?${providerCode ? `providerCode=${encodeURIComponent(providerCode)}&` : ''}teamCode=${encodeURIComponent(value)}`,
         {

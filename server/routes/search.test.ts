@@ -33,12 +33,12 @@ describe('Search Routes', () => {
 
   describe('Test search POST endpoint', () => {
     it('Should call searchService.post', () => {
-      const req = httpMocks.createRequest({ method: 'POST', url: '/search' })
+      const req = httpMocks.createRequest({ method: 'POST', url: '/search/case' })
       const res = httpMocks.createResponse()
       const next = jest.fn()
 
-      const handler = (router as any).stack.find((s: any) => s.route.path === '/search' && s.route.methods.post).route
-        .stack[0].handle
+      const handler = (router as any).stack.find((s: any) => s.route.path === '/search/case' && s.route.methods.post)
+        .route.stack[0].handle
 
       handler(req, res, next)
 
@@ -46,7 +46,7 @@ describe('Search Routes', () => {
     })
 
     it('Should use typedSearchService.post when flag applied', () => {
-      const req = httpMocks.createRequest({ method: 'POST', url: '/search' })
+      const req = httpMocks.createRequest({ method: 'POST', url: '/search/case' })
       const res = httpMocks.createResponse({
         locals: {
           flags: {
@@ -56,8 +56,8 @@ describe('Search Routes', () => {
       })
       const next = jest.fn()
 
-      const handler = (router as any).stack.find((s: any) => s.route.path === '/search' && s.route.methods.post).route
-        .stack[0].handle
+      const handler = (router as any).stack.find((s: any) => s.route.path === '/search/case' && s.route.methods.post)
+        .route.stack[0].handle
 
       handler(req, res, next)
 
@@ -67,12 +67,12 @@ describe('Search Routes', () => {
 
   describe('Test search GET endpoint', () => {
     it('Should call searchService.get', () => {
-      const req = httpMocks.createRequest({ method: 'GET', url: '/search' })
+      const req = httpMocks.createRequest({ method: 'GET', url: '/search/case' })
       const res = httpMocks.createResponse()
       const next = jest.fn()
 
-      const handler = (router as any).stack.find((s: any) => s.route.path === '/search' && s.route.methods.get).route
-        .stack[0].handle
+      const handler = (router as any).stack.find((s: any) => s.route.path === '/search/case' && s.route.methods.get)
+        .route.stack[0].handle
 
       handler(req, res, next)
 
@@ -80,7 +80,7 @@ describe('Search Routes', () => {
     })
 
     it('Should use typedSearchService.get when flag applied', () => {
-      const req = httpMocks.createRequest({ method: 'GET', url: '/search' })
+      const req = httpMocks.createRequest({ method: 'GET', url: '/search/case' })
       const res = httpMocks.createResponse({
         locals: {
           flags: {
@@ -90,8 +90,8 @@ describe('Search Routes', () => {
       })
       const next = jest.fn()
 
-      const handler = (router as any).stack.find((s: any) => s.route.path === '/search' && s.route.methods.get).route
-        .stack[0].handle
+      const handler = (router as any).stack.find((s: any) => s.route.path === '/search/case' && s.route.methods.get)
+        .route.stack[0].handle
 
       handler(req, res, next)
 

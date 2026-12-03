@@ -9,8 +9,8 @@ const baseController = () => {
     res.locals.applicationInsightsRoleName = defaultName()
     res.locals.applicationInsightsTraceId = currentTraceId()
     const url = req.url.split('/').filter(Boolean)
-    res.locals.home = url.length === 0
-    res.locals.cases = url[0] === 'case'
+    res.locals.home = url[0] === 'practitioner' && !url[2]
+    res.locals.cases = url[0] === 'practitioner' && url[2] === 'caselist'
     res.locals.search = url[0] === 'search'
     res.locals.makePageTitle = makePageTitle
     return next()

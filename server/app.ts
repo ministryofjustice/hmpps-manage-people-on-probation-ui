@@ -30,6 +30,7 @@ import manageAppointmentRoutes from './routes/manageAppointmentRoutes'
 import testRoutes from './routes/testRoutes'
 import getFrontendComponents from './middleware/probationFEComponentsMiddleware'
 import { getUserAlertsCount } from './middleware/getUserAlertsCount'
+import { checkPractitioner } from './middleware/checkPractitioner'
 import requestLogger from './middleware/requestLogger'
 import instrumentRouter from './middleware/instrumentRouter'
 import parallelMiddleware from './middleware/parallelMiddleware'
@@ -75,9 +76,9 @@ export default function createApp(services: Services): express.Application {
   app.use(authorisationMiddleware(['ROLE_MANAGE_SUPERVISIONS']))
 
   app.use(setUpCurrentUser(services))
+  app.use(checkPractitioner(services.hmppsAuthClient))
   app.use(
     parallelMiddleware(
-      // getUserAlertsCount reads res.locals.flags
       [setUpFlags(services), getUserAlertsCount(services.hmppsAuthClient)],
       getFrontendComponents(services.probationComponentsApiService),
     ),
