@@ -2,12 +2,7 @@
   "mappings": [
     {
       "request": {
-        "urlPathPattern": "/mas/overview/X777916",
-        "queryParameters": {
-          "sentenceNumber": {
-            "equalTo": ""
-          }
-        }
+        "urlPathPattern": "/mas/overview/X777916"
       },
       "response": {
         "status": 200,

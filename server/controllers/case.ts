@@ -33,7 +33,6 @@ const caseController: Controller<readonly ['getCase'], void> = {
           logger.error(err, `Failed to preload activity search data for crn: ${crn}. Sentry eventId: ${eventId}`)
         })
       }
-      const sentenceNumber = (req?.query?.sentenceNumber ?? '') as string
       await auditService.sendAuditMessage({
         action: 'VIEW_MAS_OVERVIEW',
         who: res.locals.user.username,
@@ -52,7 +51,7 @@ const caseController: Controller<readonly ['getCase'], void> = {
         throughcare,
         { offenderCheckinsByCRNResponse, checkinEligibility },
       ] = await Promise.all([
-        masClient.getOverview(crn, sentenceNumber),
+        masClient.getOverview(crn),
         arnsClient.getNeeds(crn),
         arnsClient.getSanIndicator(crn),
         masClient.getOverdueOutcomes(crn),

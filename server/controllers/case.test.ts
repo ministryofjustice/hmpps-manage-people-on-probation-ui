@@ -195,9 +195,6 @@ describe('caseController', () => {
       params: {
         crn,
       },
-      query: {
-        sentenceNumber: '123',
-      },
       url: '/caseload/appointments/upcoming',
       session: {
         data: {
@@ -207,15 +204,19 @@ describe('caseController', () => {
         },
       },
     })
+
     beforeEach(async () => {
       await controllers.case.getCase(hmppsAuthClient)(req, res)
     })
+
     checkAuditMessage(res, 'VIEW_MAS_OVERVIEW', uuidv4(), crn, 'CRN')
+
     it('should request the data from the api', () => {
-      expect(getOverviewSpy).toHaveBeenCalledWith(crn, req.query.sentenceNumber)
+      expect(getOverviewSpy).toHaveBeenCalledWith(crn)
       expect(needsSpy).toHaveBeenCalledWith(crn)
       expect(getSanIndicatorSpy).toHaveBeenCalledWith(crn)
     })
+
     it('should render the case overview page', () => {
       expect(renderSpy).toHaveBeenCalledWith('pages/overview', {
         overview: mockOverview,
@@ -235,48 +236,6 @@ describe('caseController', () => {
     })
   })
 
-  describe('getCaseNoSentenceNumber', () => {
-    const req = httpMocks.createRequest({
-      params: {
-        crn,
-      },
-      url: '/caseload/appointments/upcoming',
-      session: {
-        data: {
-          personalDetails: {
-            [crn]: mockPersonalDetails,
-          },
-        },
-      },
-    })
-    beforeEach(async () => {
-      await controllers.case.getCase(hmppsAuthClient)(req, res)
-    })
-    checkAuditMessage(res, 'VIEW_MAS_OVERVIEW', uuidv4(), crn, 'CRN')
-    it('should request the data from the api', () => {
-      expect(getOverviewSpy).toHaveBeenCalledWith(crn, '')
-      expect(needsSpy).toHaveBeenCalledWith(crn)
-      expect(getSanIndicatorSpy).toHaveBeenCalledWith(crn)
-    })
-    it('should render the case overview page', () => {
-      getProbationPractitionerSpy.mockImplementationOnce(() => Promise.resolve(mockPractitioner))
-      expect(renderSpy).toHaveBeenCalledWith('pages/overview', {
-        overview: mockOverview,
-        needs: mockNeeds,
-        crn,
-        url: encodeURIComponent(req.url),
-        sanIndicator: true,
-        personalDetails: req.session.data.personalDetails[crn].overview,
-        appointmentsWithoutAnOutcomeCount: 2,
-        hasDeceased: false,
-        hasPractitioner: false,
-        canAccessCheckins: false,
-        checkinEligibility: mockCheckinEligibility,
-        offenderCheckinsByCRNResponse: mockOffenderCheckinsByCRNResponse,
-        upcomingCheckin: mockUpcomingCheckin,
-      })
-    })
-  })
   describe('getCase - checkins flag enabled and practitioner allocated', () => {
     const req = httpMocks.createRequest({
       params: { crn },
@@ -305,6 +264,7 @@ describe('caseController', () => {
       )
     })
   })
+
   describe('getCase - checkin eligibility', () => {
     const req = httpMocks.createRequest({
       params: { crn },
@@ -335,6 +295,7 @@ describe('caseController', () => {
       )
     })
   })
+
   it('should default appointmentsWithoutAnOutcomeCount to 0 when no content is returned', async () => {
     jest.spyOn(MasApiClient.prototype, 'getOverdueOutcomes').mockResolvedValueOnce({} as any)
 
@@ -359,6 +320,7 @@ describe('caseController', () => {
       }),
     )
   })
+
   it('should return 0 when overdue outcomes content is empty', async () => {
     jest.spyOn(MasApiClient.prototype, 'getOverdueOutcomes').mockResolvedValueOnce({ content: [] } as any)
 
@@ -408,6 +370,7 @@ describe('caseController', () => {
       }),
     )
   })
+
   it('should propagate error when overdue outcomes call fails', async () => {
     jest.spyOn(MasApiClient.prototype, 'getOverdueOutcomes').mockRejectedValueOnce(new Error('API failure'))
 
