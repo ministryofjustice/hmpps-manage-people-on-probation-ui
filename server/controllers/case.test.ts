@@ -78,8 +78,10 @@ jest.mock('../utils/getUpcomingCheckinDetails')
 const token = { access_token: 'token-1', expires_in: 300 }
 const tokenStore = new TokenStore(null) as jest.Mocked<TokenStore>
 const crn = 'X000001'
+const noms = 'A1234BC'
 const mockOverview = {} as Overview
 const mockNeeds = {} as Needs
+const mockPrisoner: Prisoner = { status: 'ACTIVE IN', inOutStatus: 'IN', prisonName: 'Whatton' }
 
 const overview: PersonalDetails = {
   name: {
@@ -87,6 +89,7 @@ const overview: PersonalDetails = {
     surname: 'Wolff',
   },
   crn,
+  noms,
   contacts: [] as PersonalContact[],
   otherAddressCount: 0,
   previousAddressCount: 0,
@@ -138,7 +141,7 @@ const getSanIndicatorSpy = jest
   .spyOn(ArnsApiClient.prototype, 'getSanIndicator')
   .mockImplementation(() => Promise.resolve(mockSanIndicatorResponse))
 jest.spyOn(ArnsApiClient.prototype, 'getPredictorsAll').mockImplementation(() => Promise.resolve(mockPredictors))
-jest
+const overdueOutcomesSpy = jest
   .spyOn(MasApiClient.prototype, 'getOverdueOutcomes')
   .mockImplementation(() => Promise.resolve(mockOverdueOutcomesResponse as any))
 const getProbationPractitionerSpy = jest
@@ -163,19 +166,45 @@ const getUpcomingCheckinDetailsSpy = (
 ).mockResolvedValue(mockUpcomingCheckin)
 const hasLocationMonitoringSpy = hasLocationMonitoring as jest.Mock
 const existsInEMDISpy = existsInEMDI as jest.Mock
-const getThroughcareSpy = getThroughcareRows as jest.MockedFunction<typeof getThroughcareRows>
+
+const mockThroughcareRows: SummaryListRow[] = [
+  { key: { text: 'Prison offender manager (POM)' }, value: { text: 'Dove, Rachel' } },
+  { key: { text: 'Current prison' }, value: { text: 'Whatton' } },
+  { key: { text: 'Responsible officer expected handover date' }, value: { text: '2026-11-06' } },
+  { key: { text: 'Release date' }, value: { text: '2027-03-16' } },
+]
+const getThroughcareSpy = (getThroughcareRows as jest.MockedFunction<typeof getThroughcareRows>).mockResolvedValue({
+  rows: mockThroughcareRows,
+  unavailable: 'some',
+})
+
 const preloadActivitySearchSpy = jest
   .spyOn(MasApiClient.prototype, 'preloadActivitySearch')
   .mockImplementation(() => Promise.resolve(undefined))
 
 const res = mockAppResponse({
-  flags: { enable3MonthsOutcomes: true },
+  flags: { enable3MonthsOutcomes: true, enableNewOverview: true },
   tierCalculation: mockTierCalculation,
+  prisoner: mockPrisoner,
 })
 const renderSpy = jest.spyOn(res, 'render')
 
 const hmppsAuthClient = new HmppsAuthClient(null) as jest.Mocked<HmppsAuthClient>
 tokenStore.getToken.mockResolvedValue(token.access_token)
+
+const req = httpMocks.createRequest({
+  params: {
+    crn,
+  },
+  url: '/caseload/appointments/upcoming',
+  session: {
+    data: {
+      personalDetails: {
+        [crn]: mockPersonalDetails,
+      },
+    },
+  },
+})
 
 describe('caseController', () => {
   beforeAll(() => {
@@ -191,20 +220,6 @@ describe('caseController', () => {
   })
 
   describe('getCase', () => {
-    const req = httpMocks.createRequest({
-      params: {
-        crn,
-      },
-      url: '/caseload/appointments/upcoming',
-      session: {
-        data: {
-          personalDetails: {
-            [crn]: mockPersonalDetails,
-          },
-        },
-      },
-    })
-
     beforeEach(async () => {
       await controllers.case.getCase(hmppsAuthClient)(req, res)
     })
@@ -215,6 +230,9 @@ describe('caseController', () => {
       expect(getOverviewSpy).toHaveBeenCalledWith(crn)
       expect(needsSpy).toHaveBeenCalledWith(crn)
       expect(getSanIndicatorSpy).toHaveBeenCalledWith(crn)
+      expect(overdueOutcomesSpy).toHaveBeenCalledWith(crn)
+      expect(getProbationPractitionerSpy).toHaveBeenCalledWith(crn)
+      expect(getThroughcareSpy).toHaveBeenCalledWith('token-1', noms, mockPrisoner, undefined)
     })
 
     it('should render the case overview page', () => {
@@ -232,22 +250,13 @@ describe('caseController', () => {
         checkinEligibility: mockCheckinEligibility,
         offenderCheckinsByCRNResponse: mockOffenderCheckinsByCRNResponse,
         upcomingCheckin: mockUpcomingCheckin,
+        throughcareRows: mockThroughcareRows,
+        throughcareUnavailable: 'some',
       })
     })
   })
 
   describe('getCase - checkins flag enabled and practitioner allocated', () => {
-    const req = httpMocks.createRequest({
-      params: { crn },
-      url: '/caseload/appointments/upcoming',
-      session: {
-        data: {
-          personalDetails: {
-            [crn]: mockPersonalDetails,
-          },
-        },
-      },
-    })
     beforeEach(async () => {
       getProbationPractitionerSpy.mockImplementationOnce(() => Promise.resolve(mockPractitioner))
       res.locals.flags = { enableESupervisionCheckins: true }
@@ -266,17 +275,6 @@ describe('caseController', () => {
   })
 
   describe('getCase - checkin eligibility', () => {
-    const req = httpMocks.createRequest({
-      params: { crn },
-      url: '/caseload/appointments/upcoming',
-      session: {
-        data: {
-          personalDetails: {
-            [crn]: mockPersonalDetails,
-          },
-        },
-      },
-    })
     beforeEach(async () => {
       await controllers.case.getCase(hmppsAuthClient)(req, res)
     })
@@ -299,18 +297,6 @@ describe('caseController', () => {
   it('should default appointmentsWithoutAnOutcomeCount to 0 when no content is returned', async () => {
     jest.spyOn(MasApiClient.prototype, 'getOverdueOutcomes').mockResolvedValueOnce({} as any)
 
-    const req = httpMocks.createRequest({
-      params: { crn },
-      url: '/caseload/appointments/upcoming',
-      session: {
-        data: {
-          personalDetails: {
-            [crn]: mockPersonalDetails,
-          },
-        },
-      },
-    })
-
     await controllers.case.getCase(hmppsAuthClient)(req, res)
 
     expect(renderSpy).toHaveBeenCalledWith(
@@ -323,18 +309,6 @@ describe('caseController', () => {
 
   it('should return 0 when overdue outcomes content is empty', async () => {
     jest.spyOn(MasApiClient.prototype, 'getOverdueOutcomes').mockResolvedValueOnce({ content: [] } as any)
-
-    const req = httpMocks.createRequest({
-      params: { crn },
-      url: '/caseload/appointments/upcoming',
-      session: {
-        data: {
-          personalDetails: {
-            [crn]: mockPersonalDetails,
-          },
-        },
-      },
-    })
 
     await controllers.case.getCase(hmppsAuthClient)(req, res)
 
@@ -349,18 +323,6 @@ describe('caseController', () => {
   it('should render sanIndicator as false when response indicates false', async () => {
     jest.spyOn(ArnsApiClient.prototype, 'getSanIndicator').mockResolvedValueOnce({ sanIndicator: false } as any)
 
-    const req = httpMocks.createRequest({
-      params: { crn },
-      url: '/caseload/appointments/upcoming',
-      session: {
-        data: {
-          personalDetails: {
-            [crn]: mockPersonalDetails,
-          },
-        },
-      },
-    })
-
     await controllers.case.getCase(hmppsAuthClient)(req, res)
 
     expect(renderSpy).toHaveBeenCalledWith(
@@ -374,32 +336,10 @@ describe('caseController', () => {
   it('should propagate error when overdue outcomes call fails', async () => {
     jest.spyOn(MasApiClient.prototype, 'getOverdueOutcomes').mockRejectedValueOnce(new Error('API failure'))
 
-    const req = httpMocks.createRequest({
-      params: { crn },
-      url: '/caseload/appointments/upcoming',
-      session: {
-        data: {
-          personalDetails: {
-            [crn]: mockPersonalDetails,
-          },
-        },
-      },
-    })
     await expect(controllers.case.getCase(hmppsAuthClient)(req, res)).rejects.toThrow('API failure')
   })
 
   describe('getCase - GPS data logic (EMDI)', () => {
-    const req = httpMocks.createRequest({
-      params: { crn },
-      session: {
-        data: {
-          personalDetails: {
-            [crn]: mockPersonalDetails,
-          },
-        },
-      },
-    })
-
     beforeEach(() => {
       res.locals.flags = {}
       res.locals.user = { username: 'test-user', authSource: 'nomis', token: 'token-1' }
@@ -435,17 +375,6 @@ describe('caseController', () => {
   })
 
   describe('getCase - semantic search preload', () => {
-    const req = httpMocks.createRequest({
-      params: { crn },
-      url: '/caseload/appointments/upcoming',
-      session: {
-        data: {
-          personalDetails: {
-            [crn]: mockPersonalDetails,
-          },
-        },
-      },
-    })
     afterEach(() => {
       res.locals.flags = {}
     })
@@ -461,44 +390,8 @@ describe('caseController', () => {
     })
   })
 
-  describe('getCase - throughcare', () => {
-    const noms = 'A1234BC'
-    const mockPrisoner: Prisoner = { status: 'ACTIVE IN', inOutStatus: 'IN', prisonName: 'Whatton' }
-    const mockThroughcareRows: SummaryListRow[] = [
-      { key: { text: 'Prison offender manager (POM)' }, value: { text: 'Dove, Rachel' } },
-      { key: { text: 'Current prison' }, value: { text: 'Whatton' } },
-      { key: { text: 'Responsible officer expected handover date' }, value: { text: '2026-11-06' } },
-      { key: { text: 'Release date' }, value: { text: '2027-03-16' } },
-    ]
-    const req = httpMocks.createRequest({
-      params: { crn },
-      url: '/caseload/appointments/upcoming',
-      session: {
-        data: {
-          personalDetails: {
-            [crn]: { ...mockPersonalDetails, overview: { ...overview, noms } },
-          },
-        },
-      },
-    })
-
-    it('should request and render the throughcare information when enableNewOverview is enabled', async () => {
-      getThroughcareSpy.mockResolvedValueOnce({ rows: mockThroughcareRows, unavailable: 'some' })
-      const throughcareRes = mockAppResponse({
-        flags: { enableNewOverview: true },
-        tierCalculation: mockTierCalculation,
-        prisoner: mockPrisoner,
-      })
-      const throughcareRenderSpy = jest.spyOn(throughcareRes, 'render')
-      await controllers.case.getCase(hmppsAuthClient)(req, throughcareRes)
-      expect(getThroughcareSpy).toHaveBeenCalledWith('token-1', noms, mockPrisoner, undefined)
-      expect(throughcareRenderSpy).toHaveBeenCalledWith(
-        'pages/overview',
-        expect.objectContaining({ throughcareRows: mockThroughcareRows, throughcareUnavailable: 'some' }),
-      )
-    })
-
-    it('should NOT request the throughcare information when enableNewOverview is disabled', async () => {
+  describe('when enableNewOverview is false', () => {
+    it('should NOT request the throughcare information', async () => {
       const throughcareRes = mockAppResponse({
         flags: { enableNewOverview: false },
         tierCalculation: mockTierCalculation,
@@ -509,7 +402,7 @@ describe('caseController', () => {
       expect(getThroughcareSpy).not.toHaveBeenCalled()
       expect(throughcareRenderSpy).toHaveBeenCalledWith(
         'pages/overview',
-        expect.objectContaining({ throughcareRows: undefined }),
+        expect.objectContaining({ throughcareRows: undefined, throughcareUnavailable: undefined }),
       )
     })
   })
