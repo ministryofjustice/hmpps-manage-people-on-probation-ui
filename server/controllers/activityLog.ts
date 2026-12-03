@@ -140,6 +140,10 @@ const activityLogController: Controller<
             : response?.appointment,
       }
 
+      const isEarlyTermination =
+        res.locals.flags?.enableEarlyTermination20261103Squad3 &&
+        personAppointment.appointment.displayName === 'Early termination request'
+
       const isUpdatableContact = checkIsUpdatableContact(personAppointment?.appointment?.type, res.locals.flags)
 
       if (isUpdatableContact) {
@@ -178,6 +182,7 @@ const activityLogController: Controller<
         isActivityLog,
         showSuccessBanner,
         uploadFailed,
+        isEarlyTermination,
       })
     }
   },
