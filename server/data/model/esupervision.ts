@@ -155,6 +155,15 @@ export interface OffenderCheckinsByCRNResponse {
   mode: CheckinMode
   contactPreference: 'PHONE' | 'EMAIL'
   photoUrl?: string
+  // Only set when status is INACTIVE and the API recorded why
+  checkinsStopped?: CheckinsStopped | null
+}
+
+export interface CheckinsStopped {
+  stoppedAt: string
+  automated: boolean
+  // Worded to follow the person's name, e.g. 'has no active sentence'. Null when a practitioner stopped them
+  reason: string | null
 }
 
 export interface CheckinScheduleRequest {

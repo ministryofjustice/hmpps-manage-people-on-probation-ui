@@ -12,11 +12,7 @@ export interface CheckinEligibilityDetails {
 export const getCheckinEligibility = async (
   token: string,
   crn: string,
-  {
-    flags,
-    tierCalculation,
-    headerPersonName,
-  }: Pick<AppResponse['locals'], 'flags' | 'tierCalculation' | 'headerPersonName'>,
+  { flags, headerPersonName }: Pick<AppResponse['locals'], 'flags' | 'headerPersonName'>,
 ): Promise<CheckinEligibilityDetails> => {
   const isEligibilityCheckEnabled = flags?.enableEsupEligibilityCheck === true
   const eSupervisionClient = new ESupervisionClient(token)
@@ -25,12 +21,7 @@ export const getCheckinEligibility = async (
     isEligibilityCheckEnabled ? eSupervisionClient.getOffenderEligibility(crn) : undefined,
   ])
   const checkinEligibility = isEligibilityCheckEnabled
-    ? resolveCheckinEligibility(
-        offenderEligibility,
-        tierCalculation,
-        fullName(headerPersonName),
-        offenderCheckinsByCRNResponse?.status,
-      )
+    ? resolveCheckinEligibility(offenderEligibility, fullName(headerPersonName))
     : eligibilityCheckDisabled
   return { offenderCheckinsByCRNResponse, checkinEligibility }
 }

@@ -96,6 +96,48 @@ describe('appOnlineCheckinsCard', () => {
     expect($('[data-qa="checkinCard"] a').attr('href')).toBe(manageHref)
   })
 
+  describe('when check ins were stopped', () => {
+    const stoppedAutomatically = {
+      stoppedAt: '2026-12-01T02:00:00Z',
+      automated: true,
+      reason: 'has no active sentence',
+    }
+
+    it('shows why when they were stopped automatically', () => {
+      const $ = render({
+        checkin: { status: 'INACTIVE', checkinsStopped: stoppedAutomatically },
+        personName: 'Caroline Wolff',
+      })
+      expect($('[data-qa="checkinLabel"]').text()).toBe('Status')
+      expect($('[data-qa="checkinValue"]').text()).toBe(
+        'Check ins stopped automatically because Caroline Wolff has no active sentence',
+      )
+      expect(visibleLinkText($)).toBe('View all online check in details')
+    })
+
+    it('escapes the reason', () => {
+      const $ = render({
+        checkin: { status: 'INACTIVE', checkinsStopped: { ...stoppedAutomatically, reason: '<b>is bold</b>' } },
+        personName: 'Caroline Wolff',
+      })
+      expect($('[data-qa="checkinValue"] b').length).toBe(0)
+    })
+
+    it.each([
+      ['a practitioner stopped them', { ...stoppedAutomatically, automated: false, reason: null }],
+      ['no reason was recorded', { ...stoppedAutomatically, reason: null }],
+      ['the API did not say', null],
+    ])('shows check ins stopped without a reason when %s', (_, checkinsStopped) => {
+      const $ = render({ checkin: { status: 'INACTIVE', checkinsStopped }, personName: 'Caroline Wolff' })
+      expect($('[data-qa="checkinValue"]').text()).toBe('Check ins stopped')
+    })
+
+    it('shows check ins stopped without a reason when there is no name to put it with', () => {
+      const $ = render({ checkin: { status: 'INACTIVE', checkinsStopped: stoppedAutomatically } })
+      expect($('[data-qa="checkinValue"]').text()).toBe('Check ins stopped')
+    })
+  })
+
   describe('when check ins are already set up and the person is not eligible', () => {
     it.each([
       ['ineligible', ineligible],
