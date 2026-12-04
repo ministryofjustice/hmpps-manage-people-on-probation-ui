@@ -36,10 +36,11 @@ export const getSentencesOverviewRows = async (
       mainOffence: { description: mainOffence },
       order,
       additionalOffences,
+      rarDescription,
     } = sentence
     const { description, startDate, endDate, length } = order ?? {}
     const details = sentenceDetails.find(s => s.eventNumber === eventNumber)
-    const requirements =
+    const requirements: SentencesOverviewRow['requirements'] =
       details?.requirements.map(r => {
         const isLM = r.code === REQUIREMENT_GPS_TAGGING_CODE
         return {
@@ -47,6 +48,10 @@ export const getSentencesOverviewRows = async (
           emdiUrl: isLM ? emdiUrl : undefined,
         }
       }) || []
+
+    if (rarDescription) {
+      requirements.push({ text: `Rehabilitation Activity Requirement (RAR): ${rarDescription}` })
+    }
 
     return {
       eventNumber,

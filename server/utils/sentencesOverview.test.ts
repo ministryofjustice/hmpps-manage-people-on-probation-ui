@@ -143,5 +143,14 @@ describe('Sentences overview', () => {
         expect(existsInEMDISpy).not.toHaveBeenCalled()
       })
     })
+
+    it('adds the RAR description to the requirements', async () => {
+      sentencesOverviews[0].rarDescription = '8 of 202 RAR days completed'
+      const result = await getSentencesOverviewRows(sentencesOverviews, sentencesDetails, crn, token)
+
+      expect(result[0].requirements).toEqual(
+        expect.arrayContaining([{ text: 'Rehabilitation Activity Requirement (RAR): 8 of 202 RAR days completed' }]),
+      )
+    })
   })
 })
