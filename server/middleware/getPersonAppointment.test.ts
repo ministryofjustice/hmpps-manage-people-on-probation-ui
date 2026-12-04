@@ -67,34 +67,19 @@ describe('middleware/getPersonAppointment', () => {
       return localRes.locals.personAppointment
     }
 
-    it('should sort sparks by description when the flag is on and isSparksAllowed is true', async () => {
-      const result = await run(true, { enableSparksAppointmentDetails: true })
-      expect(result.appointment.sparks).toEqual(sorted)
-    })
-
     it('should set sparks to an empty array when the appointment has none', async () => {
-      const result = await run(true, { enableSparksAppointmentDetails: true }, null)
+      const result = await run(true, null, null)
       expect(result.appointment.sparks).toEqual([])
     })
 
-    it('should not sort sparks when the flag is off', async () => {
-      const result = await run(true, { enableSparksAppointmentDetails: false })
-      expect(result.appointment.sparks).toEqual(unsorted)
-    })
-
-    it('should not sort sparks when the flag is not set', async () => {
-      const result = await run(true, {})
-      expect(result.appointment.sparks).toEqual(unsorted)
-    })
-
     it('should not sort sparks when isSparksAllowed is false', async () => {
-      const result = await run(false, { enableSparksAppointmentDetails: true })
+      const result = await run(false, null)
       expect(result.appointment.sparks).toEqual(unsorted)
       expect(result.appointment.isSparksAllowed).toBe(false)
     })
 
     it('should not sort sparks when enablePreSentence is false and isSparksAllowed is false', async () => {
-      const result = await run(false, { enableSparksAppointmentDetails: true, enablePreSentence: false })
+      const result = await run(false, null)
       expect(result.appointment.sparks).toEqual(unsorted)
     })
 
@@ -104,13 +89,13 @@ describe('middleware/getPersonAppointment', () => {
         appointment: { ...mockPersonAppointment.appointment, isSparksAllowed: true, sparks: [...unsorted] },
       }
       getPersonAppointmentSpy.mockResolvedValueOnce(apiResponse as never)
-      const localRes = mockAppResponse({ flags: { enableSparksAppointmentDetails: true } })
+      const localRes = mockAppResponse()
       await getPersonAppointment(hmppsAuthClient)(req, localRes, nextSpy)
       expect(apiResponse.appointment.sparks).toEqual(unsorted)
     })
 
     it('should keep the other appointment fields when sorting sparks', async () => {
-      const result = await run(true, { enableSparksAppointmentDetails: true })
+      const result = await run(true, null)
       expect(result.appointment).toEqual({
         ...mockPersonAppointment.appointment,
         isSparksAllowed: true,
@@ -159,7 +144,7 @@ describe('middleware/getPersonAppointment', () => {
     it('should not throw and should call next when the api response is null and the SPARKS flag is on', async () => {
       getPersonAppointmentSpy.mockResolvedValueOnce(null)
       const localNext = jest.fn()
-      const localRes = mockAppResponse({ flags: { enableSparksAppointmentDetails: true } })
+      const localRes = mockAppResponse()
       const req = httpMocks.createRequest({ params: { crn, contactId } })
       await expect(getPersonAppointment(hmppsAuthClient)(req, localRes, localNext)).resolves.not.toThrow()
       expect(localNext).toHaveBeenCalledTimes(1)
@@ -169,7 +154,7 @@ describe('middleware/getPersonAppointment', () => {
     it('should not throw when the api response is null and the SPARKS flag is off', async () => {
       getPersonAppointmentSpy.mockResolvedValueOnce(null)
       const localNext = jest.fn()
-      const localRes = mockAppResponse({ flags: { enableSparksAppointmentDetails: false } })
+      const localRes = mockAppResponse()
       const req = httpMocks.createRequest({ params: { crn, contactId } })
       await getPersonAppointment(hmppsAuthClient)(req, localRes, localNext)
       expect(localNext).toHaveBeenCalledTimes(1)
@@ -177,7 +162,7 @@ describe('middleware/getPersonAppointment', () => {
     })
 
     it('should leave the api response unchanged when the flag is off', async () => {
-      const localRes = mockAppResponse({ flags: { enableSparksAppointmentDetails: false } })
+      const localRes = mockAppResponse()
       const req = httpMocks.createRequest({ params: { crn, contactId } })
       await getPersonAppointment(hmppsAuthClient)(req, localRes, nextSpy)
       expect(localRes.locals.personAppointment).toEqual(mockPersonAppointment)

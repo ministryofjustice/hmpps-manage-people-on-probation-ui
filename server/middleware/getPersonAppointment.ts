@@ -32,7 +32,7 @@ export const getPersonAppointment = (hmppsAuthClient: HmppsAuthClient): Route<Pr
             ? overrideDeliusManagedFlag([response?.appointment])(req, res)[0]
             : response?.appointment,
       }
-      if (res.locals.flags?.enableSparksAppointmentDetails && response?.appointment?.isSparksAllowed) {
+      if (response?.appointment?.isSparksAllowed) {
         const filteredSparks = filterSparks(response?.appointment?.sparks)
         personAppointment.appointment = { ...personAppointment.appointment, sparks: filteredSparks }
       }
