@@ -665,11 +665,7 @@ context('Contacts', () => {
     cy.get('.contact-activity__actions-cell').eq(0).find('[data-qa="manage-on-delius-link"]').should('not.exist')
   })
 
-  describe('enableUserEditableActions flag', () => {
-    beforeEach(() => {
-      cy.task('stubFeatureFlag', { key: 'enableUserEditableActions', enabled: true })
-    })
-
+  describe('User editable actions', () => {
     it('should show Manage link for an MPOP contact type when editable is true', () => {
       cy.task('stubActivityLogWithMpopManageableUserEditableContact')
       cy.visit('/case/X000001/activity-log')

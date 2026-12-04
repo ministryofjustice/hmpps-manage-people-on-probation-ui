@@ -1,5 +1,5 @@
 {% set hasAppointmentStartTimePassed = isInThePast(entry.startDateTime) %}
-{% set shouldPromptToRecordAnOutcome = not entry.isUpdatableContact and entry.hasOutcome === false and hasAppointmentStartTimePassed and (not flags.enableUserEditableActions or entry.editable) %}
+{% set shouldPromptToRecordAnOutcome = not entry.isUpdatableContact and entry.hasOutcome === false and hasAppointmentStartTimePassed and entry.editable %}
 {% set isMpopManageableAppointment = entry.isAppointment and not entry.deliusManaged and not entry.isCancelledCheckIn %}
 {% set link = '/case/' + crn + '/activity/' + entry.id + '?back=' + url %}
 {% if isMpopManageableAppointment %}
@@ -47,7 +47,7 @@
         <a href="/case/{{ crn }}/appointments/appointment/{{ entry.id }}/manage?back={{ url }}" data-qa="manage-link">Manage</a>
       </li>
     {% endif %}
-  {% elif flags.enableUserEditableActions %}
+  {% else %}
     {% set isMpopManageableType = entry.isUpdatableContact or isMpopManageableAppointment %}
     {% set showManageOnDelius = entry.editable and not isMpopManageableType %}
     <li>
@@ -64,18 +64,6 @@
         </a>
       </li>
     {% endif %}
-  {% else %}
-    <li>
-      <a href="{{ link }}" rel="noopener noreferrer" class="govuk-!-margin-right-6" data-qa="view-link">
-        {% if (entry.displayName or entry.isUpdatableContact) %}
-            Manage
-          {% else %}
-            View
-          {% endif %}
-        <span class="govuk-visually-hidden">
-          {{ entry.displayName or entry.type }}</span>
-      </a>
-    </li>
   {% endif %}
 </ul>
 {% endset %}
