@@ -9,3 +9,24 @@ export interface PersonActivity {
   personSummary: PersonSummary
   activities: Activity[]
 }
+
+export interface ContactTypeCard {
+  titleCaption?: {
+    text: string
+  }
+  title: {
+    text: string
+  }
+  actions?: {
+    items: ContactTypeAction[]
+  }
+}
+
+export interface ContactTypeAction {
+  href: string
+  text?: string
+  html?: string
+  classes?: string
+  visuallyHiddenText?: string
+  attributes?: Record<string, string>
+}

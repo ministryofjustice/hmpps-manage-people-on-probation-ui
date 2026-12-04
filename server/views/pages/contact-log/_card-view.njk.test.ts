@@ -1,20 +1,16 @@
 import * as cheerio from 'cheerio'
 import { createNunjucksTestEnv } from '../../../testutils/nunjucksTestEnv'
-import { Activity } from '../../../data/model/schedule'
-
-interface GroupedActivities {
-  date: string
-  activities: Partial<Activity>[]
-}
+import { ContactTypeCard } from '../../../data/model/activityLog'
 
 const env = createNunjucksTestEnv()
 
-const render = (groupedActivities: GroupedActivities[]): cheerio.CheerioAPI =>
-  cheerio.load(env.renderString('{% include "pages/contact-log/_card-view.njk" %}', { groupedActivities }))
+const render = (contactTypeResults: ContactTypeCard[]): cheerio.CheerioAPI =>
+  cheerio.load(env.renderString('{% include "pages/contact-log/_card-view.njk" %}', { contactTypeResults }))
 
-const activity = (overrides: Partial<Activity> = {}): Partial<Activity> => ({
-  id: '1',
-  type: 'Home visit',
+const card = (overrides: Partial<ContactTypeCard> = {}): ContactTypeCard => ({
+  titleCaption: { text: 'Thu 9 Feb 2023' },
+  title: { text: 'Home visit' },
+  actions: { items: [{ href: '/add', text: 'Add' }] },
   ...overrides,
 })
 
@@ -25,75 +21,26 @@ const title = ($: cheerio.CheerioAPI, index: number): string =>
   $('.govuk-summary-card__title').eq(index).clone().find('.app-contact-type-card__caption').remove().end().text().trim()
 
 describe('Contact log card view', () => {
-  it('renders nothing when there are no grouped activities', () => {
-    const $ = render([])
-    expect($('.govuk-summary-card')).toHaveLength(0)
+  it('renders nothing when there are no contact type results', () => {
+    expect(render([])('.govuk-summary-card')).toHaveLength(0)
   })
 
-  it('renders a generic card per activity', () => {
-    const $ = render([
-      { date: 'Thursday 9 February 2023', activities: [activity({ id: '1' }), activity({ id: '2' })] },
-      { date: 'Wednesday 8 February 2023', activities: [activity({ id: '3' })] },
-    ])
+  it('renders a card per contact type result', () => {
+    const $ = render([card(), card({ title: { text: 'Office visit' } }), card()])
     expect($('.govuk-summary-card.app-contact-type-card')).toHaveLength(3)
+    expect(title($, 1)).toBe('Office visit')
   })
 
-  it('shows the group date as the caption of each card in the group', () => {
-    const $ = render([
-      { date: 'Thursday 9 February 2023', activities: [activity({ id: '1' }), activity({ id: '2' })] },
-      { date: 'Wednesday 8 February 2023', activities: [activity({ id: '3' })] },
-    ])
-    expect(caption($, 0)).toBe('Thursday 9 February 2023')
-    expect(caption($, 1)).toBe('Thursday 9 February 2023')
-    expect(caption($, 2)).toBe('Wednesday 8 February 2023')
+  it('shows the caption on each card', () => {
+    const $ = render([card(), card({ titleCaption: { text: 'Wed 8 Feb 2023' } })])
+    expect(caption($, 0)).toBe('Thu 9 Feb 2023')
+    expect(caption($, 1)).toBe('Wed 8 Feb 2023')
   })
 
-  it('renders an Add action on each card', () => {
-    const $ = render([{ date: 'Thursday 9 February 2023', activities: [activity()] }])
+  it('renders the actions on each card', () => {
+    const $ = render([card()])
     const link = $('.govuk-summary-card__actions a')
     expect(link.attr('href')).toBe('/add')
     expect(link.clone().find('.govuk-visually-hidden').remove().end().text().trim()).toBe('Add')
-  })
-
-  describe('title', () => {
-    it('uses the type when there is no description or display name', () => {
-      const $ = render([{ date: 'd', activities: [activity({ type: 'home visit' })] }])
-      expect(title($, 0)).toBe('Home visit')
-    })
-
-    it('prefers the display name over the type', () => {
-      const $ = render([{ date: 'd', activities: [activity({ displayName: 'office visit', type: 'home visit' })] }])
-      expect(title($, 0)).toBe('Office visit')
-    })
-
-    it('prefixes the description to the display name or type', () => {
-      const $ = render([
-        {
-          date: 'd',
-          activities: [
-            activity({ description: 'Planned', displayName: 'office visit' }),
-            activity({ description: 'Planned', type: 'home visit' }),
-          ],
-        },
-      ])
-      expect(title($, 0)).toBe('Planned - office visit')
-      expect(title($, 1)).toBe('Planned - home visit')
-    })
-
-    it('uses only the description for a cancelled check in', () => {
-      const $ = render([
-        {
-          date: 'd',
-          activities: [
-            activity({
-              description: 'Online check in cancelled',
-              type: 'Online probation check in',
-              isCancelledCheckIn: true,
-            }),
-          ],
-        },
-      ])
-      expect(title($, 0)).toBe('Online check in cancelled')
-    })
   })
 })

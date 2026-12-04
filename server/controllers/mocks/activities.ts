@@ -1,4 +1,4 @@
-import { PersonActivity } from '../../data/model/activityLog'
+import { PersonActivity, ContactTypeCard } from '../../data/model/activityLog'
 
 export const mockActivities = {
   size: 10,
@@ -34,3 +34,22 @@ export const mockActivities = {
     },
   ],
 } as unknown as PersonActivity
+
+export const mockContactTypeCards: ContactTypeCard[] = [
+  {
+    titleCaption: { text: 'Thu 22 Dec 2044 from 9:15am to 9:30am' },
+    title: {
+      text: 'Phone call',
+    },
+    actions: {
+      items: [
+        {
+          href: '/case/X000001/activity/11?back=',
+          text: 'View',
+          visuallyHiddenText: 'Phone call',
+          attributes: { 'data-qa': 'view-link', rel: 'noopener noreferrer' },
+        },
+      ],
+    },
+  },
+]

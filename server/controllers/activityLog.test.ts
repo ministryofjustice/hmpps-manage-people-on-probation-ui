@@ -1,11 +1,20 @@
 import httpMocks from 'node-mocks-http'
 import { v4 as uuidv4 } from 'uuid'
+import { DateTime } from 'luxon'
 import controllers from '.'
+import { buildContactTypeActions, buildContactTypeResults } from './activityLog'
+import type { Activity } from '../data/model/schedule'
 import HmppsAuthClient from '../data/hmppsAuthClient'
 import MasApiClient from '../data/masApiClient'
 import TokenStore from '../data/tokenStore/redisTokenStore'
 import TierApiClient from '../data/tierApiClient'
-import { mockTierCalculation, mockActivities, mockAppResponse, mockPersonAppointment } from './mocks'
+import {
+  mockTierCalculation,
+  mockActivities,
+  mockAppResponse,
+  mockPersonAppointment,
+  mockContactTypeCards,
+} from './mocks'
 import { checkAuditMessage } from './testutils'
 import { MpopUpdatableContacts } from '../data/model/mpopUpdatableContacts'
 
@@ -102,6 +111,7 @@ describe('/controllers/activityLogController', () => {
     beforeEach(async () => {
       await controllers.activityLog.getOrPostActivityLog(hmppsAuthClient)(req, res)
     })
+
     it('should set res.locals.compactView to true', async () => {
       await controllers.activityLog.getOrPostActivityLog(hmppsAuthClient)(reqCompact, res)
       expect(res.locals.compactView).toEqual(true)
@@ -123,6 +133,26 @@ describe('/controllers/activityLogController', () => {
       }
       expect(getPersonActivitySpy).toHaveBeenCalledWith(crn, expectedBody, req.query.page, '25', {})
       expect(getCalculationDetailsSpy).toHaveBeenCalledWith(crn)
+    })
+
+    describe('when enableContactCardDesign20261126Squad3 flag is enabled', () => {
+      beforeEach(() => {
+        res.locals.flags.enableContactCardDesign20261126Squad3 = true
+      })
+
+      afterEach(() => {
+        delete res.locals.flags.enableContactCardDesign20261126Squad3
+      })
+
+      it('should include contactTypeResults in the render context', async () => {
+        await controllers.activityLog.getOrPostActivityLog(hmppsAuthClient)(req, res)
+        expect(renderSpy).toHaveBeenCalledWith(
+          'pages/contact-log',
+          expect.objectContaining({
+            contactTypeResults: mockContactTypeCards,
+          }),
+        )
+      })
     })
 
     it('should render the contact-log page', () => {
@@ -545,5 +575,180 @@ describe('/controllers/activityLogController', () => {
 
       expect(redirectSpy).toHaveBeenCalledWith(`/case/${crn}/activity-log`)
     })
+  })
+})
+
+describe('buildContactTypeResults', () => {
+  const activity = (overrides: Partial<Activity> = {}): Activity => ({
+    id: '1',
+    type: 'Home visit',
+    startDateTime: '2026-01-13T10:00:00Z',
+    ...overrides,
+  })
+
+  it('returns an empty array when there are no activities', () => {
+    expect(buildContactTypeResults([])).toEqual([])
+    expect(buildContactTypeResults()).toEqual([])
+  })
+
+  it('returns one card per activity with the date caption and activity action', () => {
+    const cards = buildContactTypeResults([activity({ id: '1' }), activity({ id: '2' })])
+    expect(cards).toHaveLength(2)
+    expect(cards[0]).toEqual({
+      titleCaption: { text: 'Tue 13 Jan 2026 at 10:00am' },
+      title: { text: 'Home visit' },
+      actions: {
+        items: [
+          {
+            href: '/case//activity/1?back=',
+            text: 'View',
+            visuallyHiddenText: 'Home visit',
+            attributes: { 'data-qa': 'view-link', rel: 'noopener noreferrer' },
+          },
+        ],
+      },
+    })
+  })
+
+  it('builds cancelled check-in, e-supervision, and MPOP appointment actions', () => {
+    expect(
+      buildContactTypeActions(
+        activity({ id: '1', isCancelledCheckIn: true, description: 'Online check in cancelled' }),
+        'X000001',
+        'activity-log',
+      )[0],
+    ).toMatchObject({
+      text: 'View',
+      attributes: { 'data-qa': 'view-link' },
+    })
+
+    expect(
+      buildContactTypeActions(
+        activity({ id: '2', esupervisionId: 'check-in-id', displayName: 'Online check in' }),
+        'X000001',
+        'activity-log',
+      )[0],
+    ).toEqual({
+      href: '/case/X000001/appointments/check-in-id/check-in/update?back=activity-log',
+      text: 'Manage',
+      visuallyHiddenText: 'Online check in',
+      attributes: { 'data-qa': 'esup-manage-link' },
+    })
+
+    expect(
+      buildContactTypeActions(
+        activity({ id: '3', isAppointment: true, deliusManaged: false }),
+        'X000001',
+        'activity-log',
+      )[0].href,
+    ).toBe('/case/X000001/appointments/appointment/3/manage?back=activity-log')
+  })
+
+  it('builds editable and NDelius actions', () => {
+    const actions = buildContactTypeActions(
+      activity({
+        id: '4',
+        editable: true,
+        deliusManaged: true,
+        type: 'CP/UPW - Appointment/Attendance (NS)',
+        eventNumber: '123',
+      }),
+      'X000001',
+      'activity-log',
+    )
+
+    expect(actions).toHaveLength(2)
+    expect(actions[0].text).toBe('View')
+    expect(actions[1]).toMatchObject({
+      text: 'Manage on NDelius',
+      attributes: {
+        'data-qa': 'manage-on-delius-link',
+        target: '_blank',
+        rel: 'external noopener noreferrer',
+      },
+    })
+    expect(actions[1].href).toContain('component=UPWWorksheet')
+    expect(actions[1].href).toContain('EventNumber=123')
+  })
+
+  it('uses View and does not prompt for a non-editable past contact', () => {
+    const actions = buildContactTypeActions(
+      activity({
+        id: '5',
+        displayName: 'Office visit',
+        startDateTime: '2020-01-13T10:00:00Z',
+        hasOutcome: false,
+        editable: false,
+      }),
+      'X000001',
+      'activity-log',
+    )
+
+    expect(actions).toEqual([
+      expect.objectContaining({
+        href: '/case/X000001/activity/5?back=activity-log',
+        text: 'View',
+      }),
+    ])
+  })
+
+  describe('caption', () => {
+    const at = (daysAgo: number, time: string) =>
+      DateTime.local()
+        .minus({ days: daysAgo })
+        .set({ hour: 0, minute: 0, second: 0, millisecond: 0 })
+        .plus({
+          hours: Number(time.split(':')[0]),
+          minutes: Number(time.split(':')[1]),
+        })
+    const caption = (startDateTime: string, endDateTime?: string) =>
+      buildContactTypeResults([activity({ startDateTime, endDateTime })])[0].titleCaption.text
+
+    it('shows the start time only when there is no end date time', () => {
+      expect(caption('2026-11-17T09:00:00', undefined)).toBe('Tue 17 Nov 2026 at 9:00am')
+    })
+
+    it('shows the start time only when the end time matches the start time', () => {
+      expect(caption('2026-11-17T09:00:00', '2026-11-17T09:00:30')).toBe('Tue 17 Nov 2026 at 9:00am')
+    })
+
+    it('shows the start and end time when the end time differs from the start time', () => {
+      expect(caption('2026-11-17T15:00:00', '2026-11-17T15:30:00')).toBe('Tue 17 Nov 2026 from 3:00pm to 3:30pm')
+    })
+
+    it('uses "Today" when the activity started today', () => {
+      expect(caption(at(0, '9:00').toISO())).toBe('Today at 9:00am')
+      expect(caption(at(0, '15:00').toISO(), at(0, '15:30').toISO())).toBe('Today from 3:00pm to 3:30pm')
+    })
+
+    it('uses "Yesterday" when the activity started yesterday', () => {
+      expect(caption(at(1, '9:00').toISO())).toBe('Yesterday at 9:00am')
+      expect(caption(at(1, '15:00').toISO(), at(1, '15:30').toISO())).toBe('Yesterday from 3:00pm to 3:30pm')
+    })
+  })
+
+  it('uses the display name in preference to the type', () => {
+    const [card] = buildContactTypeResults([activity({ displayName: 'office visit' })])
+    expect(card.title.text).toBe('Office visit')
+  })
+
+  it('prefixes the description to the display name or type', () => {
+    const cards = buildContactTypeResults([
+      activity({ description: 'Planned', displayName: 'office visit' }),
+      activity({ description: 'Planned' }),
+    ])
+    expect(cards[0].title.text).toBe('Planned - office visit')
+    expect(cards[1].title.text).toBe('Planned - home visit')
+  })
+
+  it('uses only the description for a cancelled check in', () => {
+    const [card] = buildContactTypeResults([
+      activity({
+        description: 'Online check in cancelled',
+        type: 'Online probation check in',
+        isCancelledCheckIn: true,
+      }),
+    ])
+    expect(card.title.text).toBe('Online check in cancelled')
   })
 })
