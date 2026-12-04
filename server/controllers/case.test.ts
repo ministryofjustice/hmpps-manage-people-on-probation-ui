@@ -231,6 +231,7 @@ describe('caseController', () => {
         checkinEligibility: mockCheckinEligibility,
         offenderCheckinsByCRNResponse: mockOffenderCheckinsByCRNResponse,
         upcomingCheckin: mockUpcomingCheckin,
+        hideCheckinsCard: false,
       })
     })
   })
@@ -274,6 +275,7 @@ describe('caseController', () => {
         checkinEligibility: mockCheckinEligibility,
         offenderCheckinsByCRNResponse: mockOffenderCheckinsByCRNResponse,
         upcomingCheckin: mockUpcomingCheckin,
+        hideCheckinsCard: false,
       })
     })
   })
@@ -332,6 +334,42 @@ describe('caseController', () => {
         expect.objectContaining({
           checkinEligibility: { message: 'This person is eligible for online check ins', outcome: 'ELIGIBLE' },
         }),
+      )
+    })
+  })
+  describe('getCase - deceased check ins handling', () => {
+    const deceasedSession = {
+      data: {
+        personalDetails: { [crn]: { overview: { ...mockPersonalDetails.overview, dateOfDeath: '2026-01-02' } } },
+      },
+    }
+    const run = async (flags: Record<string, boolean>, status?: string) => {
+      const deceasedRes = mockAppResponse({
+        flags: { enableOutcomesV1: true, ...flags },
+        headerPersonName: { forename: 'Alton', surname: 'Berge' },
+      })
+      getCheckinEligibilitySpy.mockResolvedValueOnce({
+        offenderCheckinsByCRNResponse: { status } as OffenderCheckinsByCRNResponse,
+        checkinEligibility: mockCheckinEligibility,
+      })
+      const spy = jest.spyOn(deceasedRes, 'render')
+      const deceasedReq = httpMocks.createRequest({ params: { crn }, url: '/case', session: deceasedSession })
+      await controllers.case.getCase(hmppsAuthClient)(deceasedReq, deceasedRes)
+      return spy.mock.calls[0][1] as unknown as Record<string, unknown>
+    }
+    it('hides the card for a deceased person who never signed up when the flag is on', async () => {
+      expect(await run({ enableDeceasedCheckins: true }, 'INITIAL')).toEqual(
+        expect.objectContaining({ hideCheckinsCard: true }),
+      )
+    })
+    it('keeps the card, with the name, for a deceased person whose check ins stopped', async () => {
+      expect(await run({ enableDeceasedCheckins: true }, 'INACTIVE')).toEqual(
+        expect.objectContaining({ hideCheckinsCard: false, deceasedCheckinsName: 'Alton Berge' }),
+      )
+    })
+    it('changes nothing when the flag is off', async () => {
+      expect(await run({ enableDeceasedCheckins: false }, 'INITIAL')).toEqual(
+        expect.objectContaining({ hideCheckinsCard: false, deceasedCheckinsName: undefined }),
       )
     })
   })

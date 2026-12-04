@@ -473,6 +473,7 @@
     }) }}
   {% endif %}
 
+  {% if not hideCheckinsCard %}
   {{ appOnlineCheckinsCard({
     checkin: offenderCheckinsByCRNResponse,
     upcomingCheckinDate: upcomingCheckin.expectedCheckinDate if upcomingCheckin,
@@ -480,8 +481,11 @@
     canAccess: canAccessCheckins,
     setupHref: checkinLink,
     manageHref: manageCheckinLink,
+    contactsHref: crn + '/activity-log',
+    deceasedName: deceasedCheckinsName,
     cardClasses: cardClasses
   }) }}
+  {% endif %}
 
   {% if not flags.enableNewOverview %}
     {#  Personal details card  #}

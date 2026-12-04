@@ -26,9 +26,27 @@
   {% set value = params.eligibility.message %}
 {% endif %}
 
-{% set linkHref = params.manageHref if isRegistered else params.setupHref %}
+{% set rows = [] %}
+{% set deceasedStopped = params.deceasedName and checkin.status === 'INACTIVE' %}
+{% if deceasedStopped %}
+  {% set linkText = 'Go to contacts' %}
+  {% set stoppedDate = checkin.updatedAt | dateWithYear if checkin.updatedAt else '' %}
+  {% set value = 'Online check ins stopped' + (' on ' + stoppedDate if stoppedDate else '') %}
+{% endif %}
+
+{% set linkHref = params.contactsHref if deceasedStopped else (params.manageHref if isRegistered else params.setupHref) %}
 {# UNKNOWN still offers setup: the eligibility check asks the practitioner what the API can't know #}
-{% set showActions = params.canAccess and (isRegistered or params.eligibility.outcome in ['ELIGIBLE', 'UNKNOWN']) %}
+{% set showActions = params.contactsHref if deceasedStopped else (params.canAccess and (isRegistered or params.eligibility.outcome in ['ELIGIBLE', 'UNKNOWN'])) %}
+{% set rows = [{
+  key: { html: '<span data-qa="checkinLabel">' + (label | escape) + '</span>' },
+  value: { html: '<span data-qa="checkinValue">' + (value | escape) + '</span>' }
+}] %}
+{% if deceasedStopped %}
+  {% set rows = (rows.push({
+    key: { text: 'Reason for stopping' },
+    value: { html: '<span data-qa="checkinReason">Online check ins have been stopped automatically, because ' + (params.deceasedName | escape) + ' has passed away.</span>' }
+  }), rows) %}
+{% endif %}
 
 {{ appSummaryCard({
   titleText: 'Online check ins',
@@ -36,12 +54,7 @@
   attributes: { 'data-qa': 'checkinCard' },
   classes: params.cardClasses | default('govuk-!-margin-bottom-6'),
   html: govukSummaryList({
-    rows: [
-      {
-        key: { html: '<span data-qa="checkinLabel">' + (label | escape) + '</span>' },
-        value: { html: '<span data-qa="checkinValue">' + (value | escape) + '</span>' }
-      }
-    ]
+    rows: rows
   }),
   actions: {
     items: [
