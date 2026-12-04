@@ -537,6 +537,14 @@ describe('getMappedEnforcementActionCodes', () => {
     expect(getMappedEnforcementActionCodes(['ROM'], 'CASE_ADMIN')).toEqual(['ROM'])
   })
 
+  it('should map IBR to BRE01 when breach NSI is created by CASE_ADMIN', () => {
+    expect(getMappedEnforcementActionCodes(['IBR'], undefined, 'CASE_ADMIN')).toEqual(['BRE01'])
+  })
+
+  it('should leave IBR unchanged when breach NSI is created by USER', () => {
+    expect(getMappedEnforcementActionCodes(['IBR'], undefined, 'USER')).toEqual(['IBR'])
+  })
+
   it('should handle multiple enforcement actions', () => {
     expect(getMappedEnforcementActionCodes(['EA02', 'ROM', 'LCL'], 'CASE_ADMIN')).toEqual(['WLS', 'ROM', 'WLS'])
   })
