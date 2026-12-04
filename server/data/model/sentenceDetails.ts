@@ -66,6 +66,7 @@ export interface Requirement {
   id: number
   description: string
   code: string
+  subcode: string
 }
 export interface Nsi {
   id: number
@@ -88,6 +89,7 @@ export interface LicenceCondition {
   id: number
   mainDescription: string
   code: string
+  subcode: string
 }
 
 export interface ProbationHistory {

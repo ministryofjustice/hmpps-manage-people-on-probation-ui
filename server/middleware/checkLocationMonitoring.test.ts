@@ -3,15 +3,22 @@ import {
   checkLocationMonitoringByEventNumber,
   hasLocationMonitoring,
   checkLocationMonitoringCode,
-  LICENCE_GPS_TAGGING_CODE,
-  REQUIREMENT_GPS_TAGGING_CODE,
+  LICENCE_GPS_TAGGING_CODE_EM01,
+  REQUIREMENT_GPS_TAGGING_SUBCODE_EM3,
+  LICENCE_GPS_TAGGING_SUBCODE_SA57,
+  REQUIREMENT_GPS_TAGGING_CODE_RM59,
 } from './checkLocationMonitoring'
 import { LicenceCondition, Requirement, Sentence } from '../data/model/sentenceDetails'
 
 describe('checkLocationMonitoring', () => {
   it('should return true for hasLicenceConditionsLMData when a licence condition has valid LM code', () => {
     const licenceConditions = [
-      { id: 1, mainDescription: 'This is a Location Monitoring condition', code: LICENCE_GPS_TAGGING_CODE },
+      {
+        id: 1,
+        mainDescription: 'This is a Location Monitoring condition',
+        code: LICENCE_GPS_TAGGING_CODE_EM01,
+        subcode: 'SA57',
+      },
     ] as LicenceCondition[]
     const requirements = [] as Requirement[]
 
@@ -24,7 +31,12 @@ describe('checkLocationMonitoring', () => {
   it('should return true for hasRequirementsLMData when a requirement has valid LM code', () => {
     const licenceConditions = [] as LicenceCondition[]
     const requirements = [
-      { id: 1, description: 'Requirement with Location Monitoring', code: REQUIREMENT_GPS_TAGGING_CODE },
+      {
+        id: 1,
+        description: 'Requirement with Location Monitoring',
+        code: REQUIREMENT_GPS_TAGGING_CODE_RM59,
+        subcode: REQUIREMENT_GPS_TAGGING_SUBCODE_EM3,
+      },
     ] as Requirement[]
 
     const result = checkLocationMonitoring(licenceConditions, requirements)
@@ -35,10 +47,20 @@ describe('checkLocationMonitoring', () => {
 
   it('should return true for both when both contain valid LM codes', () => {
     const licenceConditions = [
-      { id: 1, mainDescription: 'Location Monitoring', code: LICENCE_GPS_TAGGING_CODE },
+      {
+        id: 1,
+        mainDescription: 'Location Monitoring',
+        code: LICENCE_GPS_TAGGING_CODE_EM01,
+        subcode: LICENCE_GPS_TAGGING_SUBCODE_SA57,
+      },
     ] as LicenceCondition[]
     const requirements = [
-      { id: 1, description: 'Location Monitoring', code: REQUIREMENT_GPS_TAGGING_CODE },
+      {
+        id: 1,
+        description: 'Location Monitoring',
+        code: REQUIREMENT_GPS_TAGGING_CODE_RM59,
+        subcode: REQUIREMENT_GPS_TAGGING_SUBCODE_EM3,
+      },
     ] as Requirement[]
 
     const result = checkLocationMonitoring(licenceConditions, requirements)
@@ -84,8 +106,10 @@ describe('checkLocationMonitoring', () => {
 
 describe('checkLocationMonitoringCode', () => {
   it('should return true when code contains "EM01" or "RM59', () => {
-    expect(checkLocationMonitoringCode(LICENCE_GPS_TAGGING_CODE)).toBe(true)
-    expect(checkLocationMonitoringCode(REQUIREMENT_GPS_TAGGING_CODE)).toBe(true)
+    expect(checkLocationMonitoringCode(LICENCE_GPS_TAGGING_CODE_EM01, LICENCE_GPS_TAGGING_SUBCODE_SA57)).toBe(true)
+    expect(checkLocationMonitoringCode(REQUIREMENT_GPS_TAGGING_CODE_RM59, REQUIREMENT_GPS_TAGGING_SUBCODE_EM3)).toBe(
+      true,
+    )
   })
 
   it('should return false when code does not contain "EM01"', () => {
@@ -106,18 +130,30 @@ describe('checkLocationMonitoringByEventNumber', () => {
   const sentences = [
     {
       eventNumber: '1',
-      licenceConditions: [{ mainDescription: 'Location Monitoring - GPS', code: LICENCE_GPS_TAGGING_CODE }],
+      licenceConditions: [
+        {
+          mainDescription: 'Location Monitoring - GPS',
+          code: LICENCE_GPS_TAGGING_CODE_EM01,
+          subcode: LICENCE_GPS_TAGGING_SUBCODE_SA57,
+        },
+      ],
       requirements: [],
     },
     {
       eventNumber: '2',
       licenceConditions: [],
-      requirements: [{ description: 'Location Monitoring - Curfew', code: REQUIREMENT_GPS_TAGGING_CODE }],
+      requirements: [
+        {
+          description: 'Location Monitoring - Curfew',
+          code: REQUIREMENT_GPS_TAGGING_CODE_RM59,
+          subcode: REQUIREMENT_GPS_TAGGING_SUBCODE_EM3,
+        },
+      ],
     },
     {
       eventNumber: '3',
       licenceConditions: [{ mainDescription: 'Regular condition' }],
-      requirements: [{ description: 'Regular requirement', code: 'EM03' }],
+      requirements: [{ description: 'Regular requirement', code: REQUIREMENT_GPS_TAGGING_SUBCODE_EM3 }],
     },
   ] as unknown as Sentence[]
 
@@ -159,20 +195,44 @@ describe('checkLocationMonitoringByEventNumber', () => {
 
 describe('hasLocationMonitoring', () => {
   it('should return true if licence conditions have location monitoring code', () => {
-    const licenceConditions = [{ mainDescription: 'Location Monitoring', code: LICENCE_GPS_TAGGING_CODE }] as any
+    const licenceConditions = [
+      {
+        mainDescription: 'Location Monitoring',
+        code: LICENCE_GPS_TAGGING_CODE_EM01,
+        subcode: LICENCE_GPS_TAGGING_SUBCODE_SA57,
+      },
+    ] as any
     const result = hasLocationMonitoring(licenceConditions, [])
     expect(result).toBe(true)
   })
 
   it('should return true if requirements have location monitoring code', () => {
-    const requirements = [{ description: 'Location Monitoring', code: 'RM59' }] as any
+    const requirements = [
+      {
+        description: 'Location Monitoring',
+        code: REQUIREMENT_GPS_TAGGING_CODE_RM59,
+        subcode: REQUIREMENT_GPS_TAGGING_SUBCODE_EM3,
+      },
+    ] as any
     const result = hasLocationMonitoring([], requirements)
     expect(result).toBe(true)
   })
 
   it('should return true if both have location monitoring code', () => {
-    const licenceConditions = [{ mainDescription: 'Location Monitoring', code: LICENCE_GPS_TAGGING_CODE }] as any
-    const requirements = [{ description: 'Location Monitoring', code: 'RM59' }] as any
+    const licenceConditions = [
+      {
+        mainDescription: 'Location Monitoring',
+        code: LICENCE_GPS_TAGGING_CODE_EM01,
+        subcode: LICENCE_GPS_TAGGING_SUBCODE_SA57,
+      },
+    ] as any
+    const requirements = [
+      {
+        description: 'Location Monitoring',
+        code: REQUIREMENT_GPS_TAGGING_CODE_RM59,
+        subcode: REQUIREMENT_GPS_TAGGING_SUBCODE_EM3,
+      },
+    ] as any
     const result = hasLocationMonitoring(licenceConditions, requirements)
     expect(result).toBe(true)
   })

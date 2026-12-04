@@ -249,7 +249,7 @@ export default function nunjucksSetup(
   njkEnv.addFilter('to12HourTimeCompact', to12HourTimeCompact)
   njkEnv.addFilter('toIso12HourTimeWithMinutes', toIso12HourTimeWithMinutes)
   njkEnv.addFilter('checkLocationMonitoring', checkLocationMonitoring)
-  njkEnv.addFilter('checkLocationMonitoringCode', checkLocationMonitoringCode)
+  njkEnv.addGlobal('checkLocationMonitoringCode', checkLocationMonitoringCode)
   njkEnv.addFilter('checkLocationMonitoringByEventNumber', checkLocationMonitoringByEventNumber)
   njkEnv.addGlobal('makePageTitle', makePageTitle)
 
