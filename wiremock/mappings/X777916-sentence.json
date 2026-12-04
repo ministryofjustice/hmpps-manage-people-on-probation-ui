@@ -114,6 +114,7 @@
               {
                 "id": 2500841296,
                 "code": "EM01",
+                "subcode": "SA57",
                 "mainDescription": "Licence - Location Monitoring (GPS Tagging)",
                 "active": true
               }

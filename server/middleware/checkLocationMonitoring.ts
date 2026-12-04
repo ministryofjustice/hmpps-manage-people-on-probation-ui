@@ -1,8 +1,22 @@
 import { LicenceCondition, Requirement, Sentence } from '../data/model/sentenceDetails'
 
-export const LICENCE_GPS_TAGGING_CODE: string = 'EM01'
-export const REQUIREMENT_GPS_TAGGING_CODE: string = 'RM59'
-const GPS_TAGGING_CODES: Set<string> = new Set([LICENCE_GPS_TAGGING_CODE, REQUIREMENT_GPS_TAGGING_CODE])
+export const LICENCE_GPS_TAGGING_CODE_EM01: string = 'EM01'
+export const LICENCE_GPS_TAGGING_CODE_LC104: string = 'LC104'
+
+export const LICENCE_GPS_TAGGING_SUBCODE_SA57: string = 'SA57'
+export const LICENCE_GPS_TAGGING_SUBCODE_SA60: string = 'SA60'
+
+export const LICENCE_GPS_TAGGING_CODES: Record<string, string>[] = [
+  { code: LICENCE_GPS_TAGGING_CODE_EM01, subcode: LICENCE_GPS_TAGGING_SUBCODE_SA57 },
+  { code: LICENCE_GPS_TAGGING_CODE_LC104, subcode: LICENCE_GPS_TAGGING_SUBCODE_SA60 },
+]
+
+export const REQUIREMENT_GPS_TAGGING_CODE_RM59: string = 'RM59'
+export const REQUIREMENT_GPS_TAGGING_SUBCODE_EM3: string = 'EM3'
+
+export const REQUIREMENT_GPS_TAGGING_CODES: Record<string, string>[] = [
+  { code: REQUIREMENT_GPS_TAGGING_CODE_RM59, subcode: REQUIREMENT_GPS_TAGGING_SUBCODE_EM3 },
+]
 
 export const checkLocationMonitoring = (
   licenceConditions: LicenceCondition[] | null | undefined,
@@ -11,9 +25,12 @@ export const checkLocationMonitoring = (
   hasLicenceConditionsLMData: boolean
   hasRequirementsLMData: boolean
 } => {
-  const hasLicenceConditionsLMData = (licenceConditions || []).some(item => item.code === LICENCE_GPS_TAGGING_CODE)
-  const hasRequirementsLMData = (requirements || []).some(item => item.code === REQUIREMENT_GPS_TAGGING_CODE)
-
+  const hasLicenceConditionsLMData = LICENCE_GPS_TAGGING_CODES.some(target =>
+    licenceConditions?.some(item => item.code === target.code && item.subcode === target.subcode),
+  )
+  const hasRequirementsLMData = REQUIREMENT_GPS_TAGGING_CODES.some(target =>
+    requirements?.some(item => item.code === target.code && item.subcode === target.subcode),
+  )
   return { hasLicenceConditionsLMData, hasRequirementsLMData }
 }
 
@@ -36,5 +53,12 @@ export const hasLocationMonitoring = (
   return hasLicenceConditionsLMData || hasRequirementsLMData
 }
 
-export const checkLocationMonitoringCode = (code: string | null | undefined): boolean =>
-  !!code && GPS_TAGGING_CODES.has(code)
+export const checkLocationMonitoringCode = (code: string, subcode?: string): boolean => {
+  const licenceLMCodeCheck = LICENCE_GPS_TAGGING_CODES.some(
+    target => target.code === code && target.subcode === subcode,
+  )
+  const requirementLMCodeCheck = REQUIREMENT_GPS_TAGGING_CODES.some(
+    target => target.code === code && target.subcode === subcode,
+  )
+  return licenceLMCodeCheck || requirementLMCodeCheck
+}

@@ -331,7 +331,8 @@
                   "id": 170,
                   "mainDescription": "Location Monitoring(GPS Tagging) - Monitored Appointment",
                   "active": true,
-                  "code": "EM01"
+                  "code": "EM01",
+                  "subcode": "SA57"
                 }
               ]
             },
@@ -462,7 +463,8 @@
                   "id": 170,
                   "description": "Location Monitoring(GPS Tagging) - Monitored Appointment",
                   "active": true,
-                  "code": "RM59"
+                  "code": "RM59",
+                  "subcode": "EM3"
                 }
               ]
             },
