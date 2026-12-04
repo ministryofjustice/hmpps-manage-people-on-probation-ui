@@ -11,6 +11,8 @@ import { existsInEMDI } from '../middleware/existsInEMDI'
 import logger from '../../logger'
 import { getThroughcareRows } from '../utils/throughcare'
 import { getCheckinEligibility } from '../utils/getCheckinEligibility'
+import { getSentencesOverviewRows } from '../utils/sentencesOverview'
+import { PersonExistsResponse } from '../data/emdiClient'
 
 const caseController: Controller<readonly ['getCase'], void> = {
   getCase: hmppsAuthClient => {
@@ -33,7 +35,6 @@ const caseController: Controller<readonly ['getCase'], void> = {
           logger.error(err, `Failed to preload activity search data for crn: ${crn}. Sentry eventId: ${eventId}`)
         })
       }
-      const sentenceNumber = (req?.query?.sentenceNumber ?? '') as string
       await auditService.sendAuditMessage({
         action: 'VIEW_MAS_OVERVIEW',
         who: res.locals.user.username,
@@ -52,7 +53,7 @@ const caseController: Controller<readonly ['getCase'], void> = {
         throughcare,
         { offenderCheckinsByCRNResponse, checkinEligibility },
       ] = await Promise.all([
-        masClient.getOverview(crn, sentenceNumber),
+        masClient.getOverview(crn),
         arnsClient.getNeeds(crn),
         arnsClient.getSanIndicator(crn),
         masClient.getOverdueOutcomes(crn),
@@ -74,13 +75,22 @@ const caseController: Controller<readonly ['getCase'], void> = {
       const hasDeceased = req.session.data.personalDetails?.[crn]?.overview?.dateOfDeath !== undefined
       const hasPractitioner = practitioner ? !practitioner.unallocated : false
       const canAccessCheckins = hasPractitioner && res.locals.flags?.enableESupervisionCheckins === true
-      const hasLocationMonitoringData = (res.locals?.sentences || []).some(item =>
-        hasLocationMonitoring(item?.licenceConditions, item?.requirements),
-      )
-      const [upcomingCheckin, personExistsResponse] = await Promise.all([
+
+      let personExistsFetch: Promise<PersonExistsResponse>
+
+      if (!res.locals.flags?.enableNewOverview) {
+        const hasLocationMonitoringData = (res.locals?.sentences || []).some(item =>
+          hasLocationMonitoring(item?.licenceConditions, item?.requirements),
+        )
+        personExistsFetch = hasLocationMonitoringData ? existsInEMDI(crn, token) : undefined
+      }
+
+      const [upcomingCheckin, personExistsResponse, sentencesRows] = await Promise.all([
         getUpcomingCheckinDetails(token, crn, offenderCheckinsByCRNResponse?.status),
-        hasLocationMonitoringData ? existsInEMDI(crn, token) : undefined,
+        personExistsFetch,
+        getSentencesOverviewRows(overview.sentences, res.locals.sentences, crn, token),
       ])
+
       return res.render('pages/overview', {
         overview,
         needs,
@@ -99,6 +109,7 @@ const caseController: Controller<readonly ['getCase'], void> = {
         upcomingCheckin,
         throughcareRows: throughcare?.rows,
         throughcareUnavailable: throughcare?.unavailable,
+        sentencesRows,
       })
     }
   },

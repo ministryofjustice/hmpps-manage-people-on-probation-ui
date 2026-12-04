@@ -20,6 +20,7 @@ export interface Offence {
 
 export interface Sentence {
   additionalOffences: Offence[]
+  eventNumber: string
   mainOffence: Offence
   order?: Order
   rarDescription?: string
@@ -33,10 +34,13 @@ export interface Rar {
 
 export interface Order {
   status?: string
+  eventNumber?: string
   mainOffence?: string
   description: string
+  length?: number
   endDate?: string
   startDate: string
+  releaseDate?: string
   breaches?: number
 }
 

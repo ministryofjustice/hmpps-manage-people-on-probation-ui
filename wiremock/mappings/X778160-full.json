@@ -2,12 +2,7 @@
   "mappings": [
     {
       "request": {
-        "urlPathPattern": "/mas/overview/X778160",
-        "queryParameters": {
-          "sentenceNumber": {
-            "matches": ".*"
-          }
-        }
+        "urlPathPattern": "/mas/overview/X778160"
       },
       "response": {
         "status": 200,
@@ -95,73 +90,6 @@
               "rarDescription": "10 of 10 RAR days completed"
             }
           ],
-          "activity": {
-            "acceptableAbsenceCount": 1,
-            "unacceptableAbsenceCount": 2,
-            "attendedButDidNotComplyCount": 2,
-            "outcomeNotRecordedCount": 2,
-            "waitingForEvidenceCount": 2,
-            "rescheduledCount": 2,
-            "absentCount": 2,
-            "rescheduledByStaffCount": 2,
-            "rescheduledByPersonOnProbationCount": 2,
-            "lettersCount": 2,
-            "nationalStandardAppointmentsCount": 2,
-            "compliedAppointmentsCount": 3
-          },
-          "compliance": {
-            "currentBreaches": 2,
-            "breachStarted": true,
-            "breachesOnCurrentOrderCount": 1,
-            "priorBreachesOnCurrentOrderCount": 1,
-            "failureToComplyCount": 3
-          },
-          "registrations": ["Restraining Order", "Domestic Abuse Perpetrator", "Risk to Known Adult"]
-        },
-        "headers": {
-          "Content-Type": "application/json"
-        }
-      }
-    },
-    {
-      "request": {
-        "urlPathPattern": "/mas/overview/X778160",
-        "queryParameters": {
-          "sentenceNumber": {
-            "equalTo": "0"
-          }
-        }
-      },
-      "response": {
-        "status": 200,
-        "jsonBody": {
-          "appointmentsWithoutOutcome": 5,
-          "absencesWithoutEvidence": 1,
-          "personalDetails": {
-            "name": {
-              "forename": "Alton",
-              "surname": "Berge"
-            },
-            "telephoneNumber": "01211234567",
-            "mobileNumber": "07703123456",
-            "preferredName": "Alton",
-            "preferredGender": "Male",
-            "dateOfBirth": "2012-03-12",
-            "disabilities": [],
-            "provisions": [],
-            "personalCircumstances": []
-          },
-          "previousOrders": {
-            "breaches": 0,
-            "count": 1
-          },
-          "schedule": {
-            "nextAppointment": {
-              "date": "2024-03-09T14:59:05.382936Z",
-              "description": "Initial Appointment - In office (NS)"
-            }
-          },
-          "sentences": [],
           "activity": {
             "acceptableAbsenceCount": 1,
             "unacceptableAbsenceCount": 2,

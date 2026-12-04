@@ -49,7 +49,7 @@ describe('masApiClient', () => {
     Settings.now = () => nowTime
 
     it.each([
-      ['getOverview', '/overview/X000001?sentenceNumber=1', () => masApiClient.getOverview('X000001')],
+      ['getOverview', '/overview/X000001', () => masApiClient.getOverview('X000001')],
       ['getOverdueOutcomes', '/appointment/X000001/overdue-outcomes', () => masApiClient.getOverdueOutcomes('X000001')],
       ['getUserAppointments', '/user/USER1/appointments', () => masApiClient.getUserAppointments('USER1')],
       [

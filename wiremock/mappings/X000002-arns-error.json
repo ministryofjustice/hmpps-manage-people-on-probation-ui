@@ -3,11 +3,6 @@
     {
       "request": {
         "urlPathPattern": "/mas/overview/X000002",
-        "queryParameters": {
-          "sentenceNumber": {
-            "equalTo": ""
-          }
-        },
         "method": "GET"
       },
       "response": {
