@@ -1,6 +1,8 @@
 import { Sentence } from '../data/model/overview'
 import { Sentence as SentenceDetails } from '../data/model/sentenceDetails'
 import { monthsOrDaysElapsed } from './monthsOrDaysElapsed'
+import { hasLocationMonitoring, REQUIREMENT_GPS_TAGGING_CODE } from '../middleware/checkLocationMonitoring'
+import { existsInEMDI } from '../middleware/existsInEMDI'
 
 export type SentencesOverviewRow = {
   eventNumber: string
@@ -11,14 +13,24 @@ export type SentencesOverviewRow = {
   elapsed?: string
   mainOffence: string
   additionalOffencesCount?: number
-  requirements: string[]
+  requirements: { text: string; emdiUrl?: string }[]
 }
 
-export const getSentencesOverviewRows = (
+export const getSentencesOverviewRows = async (
   sentences: Sentence[],
   sentenceDetails: SentenceDetails[],
-): SentencesOverviewRow[] =>
-  sentences.map(sentence => {
+  crn: string,
+  token: string,
+): Promise<SentencesOverviewRow[]> => {
+  const hasLM =
+    hasLocationMonitoring(
+      sentenceDetails.flatMap(s => s.licenceConditions),
+      sentenceDetails.flatMap(s => s.requirements),
+    ) || undefined
+
+  const emdiUrl = hasLM && (await existsInEMDI(crn, token))?.uri
+
+  return sentences.map(sentence => {
     const {
       eventNumber,
       mainOffence: { description: mainOffence },
@@ -26,8 +38,15 @@ export const getSentencesOverviewRows = (
       additionalOffences,
     } = sentence
     const { description, startDate, endDate, length } = order ?? {}
+    const details = sentenceDetails.find(s => s.eventNumber === eventNumber)
     const requirements =
-      sentenceDetails.find(s => s.eventNumber === eventNumber)?.requirements.map(r => r.description) || []
+      details?.requirements.map(r => {
+        const isLM = r.code === REQUIREMENT_GPS_TAGGING_CODE
+        return {
+          text: isLM ? 'Location Monitoring' : r.description,
+          emdiUrl: isLM ? emdiUrl : undefined,
+        }
+      }) || []
 
     return {
       eventNumber,
@@ -41,3 +60,4 @@ export const getSentencesOverviewRows = (
       requirements,
     }
   })
+}

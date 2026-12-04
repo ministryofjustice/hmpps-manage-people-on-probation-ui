@@ -547,6 +547,7 @@
     {% if numberOfSentences > 0 %}
       {% for sentence in overview.sentences %}
         {% set hasLocationMonitoring = { hasLicenceConditionsLMData: false, hasRequirementsLMData: false } %}
+
         {% set sentenceHtml %}
           {% set order %}
             {% set showLicenceRow = false %}
@@ -565,6 +566,7 @@
               No order details
             {% endif %}
           {% endset %}
+
           {% set requirements %}
             {% if sentence.rarDescription and hasLocationMonitoring.hasRequirementsLMData %}
               {{ sentence.rarDescription }} <br />
@@ -579,6 +581,7 @@
               Details not available
             {% endif %}
           {% endset %}
+
           {% set licences %}
             {% if hasLocationMonitoring.hasLicenceConditionsLMData %}
               {% set showLicenceRow = true %}

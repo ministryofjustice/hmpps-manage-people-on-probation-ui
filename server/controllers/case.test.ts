@@ -193,7 +193,7 @@ const mockSentencesRows: SentencesOverviewRow[] = [
 ]
 const getSentencesOverviewRowsSpy = (
   getSentencesOverviewRows as jest.MockedFunction<typeof getSentencesOverviewRows>
-).mockReturnValue(mockSentencesRows)
+).mockResolvedValue(mockSentencesRows)
 
 const preloadActivitySearchSpy = jest
   .spyOn(MasApiClient.prototype, 'preloadActivitySearch')
@@ -251,7 +251,7 @@ describe('caseController', () => {
       expect(overdueOutcomesSpy).toHaveBeenCalledWith(crn)
       expect(getProbationPractitionerSpy).toHaveBeenCalledWith(crn)
       expect(getThroughcareSpy).toHaveBeenCalledWith('token-1', noms, mockPrisoner, undefined)
-      expect(getSentencesOverviewRowsSpy).toHaveBeenCalledWith(mockOverview.sentences, mockSentences)
+      expect(getSentencesOverviewRowsSpy).toHaveBeenCalledWith(mockOverview.sentences, mockSentences, crn, 'token-1')
     })
 
     it('should render the case overview page', () => {
@@ -359,41 +359,6 @@ describe('caseController', () => {
     await expect(controllers.case.getCase(hmppsAuthClient)(req, res)).rejects.toThrow('API failure')
   })
 
-  describe('getCase - GPS data logic (EMDI)', () => {
-    beforeEach(() => {
-      res.locals.flags = {}
-      res.locals.user = { username: 'test-user', authSource: 'nomis', token: 'token-1' }
-      res.locals.sentences = [{ licenceConditions: [], requirements: [] } as Sentence]
-    })
-
-    afterEach(() => {
-      jest.clearAllMocks()
-      delete res.locals.sentences
-    })
-
-    it('should call existsInEMDI when location monitoring is present', async () => {
-      hasLocationMonitoringSpy.mockReturnValue(true)
-      existsInEMDISpy.mockResolvedValue({ uri: 'https://emdi-uri' })
-      await controllers.case.getCase(hmppsAuthClient)(req, res)
-      expect(hasLocationMonitoringSpy).toHaveBeenCalled()
-      expect(existsInEMDISpy).toHaveBeenCalledWith(crn, 'token-1')
-      expect(renderSpy).toHaveBeenCalledWith(
-        'pages/overview',
-        expect.objectContaining({
-          locationMonitoringUri: 'https://emdi-uri',
-          personExistsResponse: { uri: 'https://emdi-uri' },
-        }),
-      )
-    })
-
-    it('should not call existsInEMDI when NO location monitoring is present', async () => {
-      hasLocationMonitoringSpy.mockReturnValue(false)
-      await controllers.case.getCase(hmppsAuthClient)(req, res)
-      expect(hasLocationMonitoringSpy).toHaveBeenCalled()
-      expect(existsInEMDISpy).not.toHaveBeenCalled()
-    })
-  })
-
   describe('getCase - semantic search preload', () => {
     afterEach(() => {
       res.locals.flags = {}
@@ -411,12 +376,13 @@ describe('caseController', () => {
   })
 
   describe('when enableNewOverview is false', () => {
+    const throughcareRes = mockAppResponse({
+      flags: { enableNewOverview: false },
+      tierCalculation: mockTierCalculation,
+      prisoner: mockPrisoner,
+    })
+
     it('should NOT request the throughcare information', async () => {
-      const throughcareRes = mockAppResponse({
-        flags: { enableNewOverview: false },
-        tierCalculation: mockTierCalculation,
-        prisoner: mockPrisoner,
-      })
       const throughcareRenderSpy = jest.spyOn(throughcareRes, 'render')
       await controllers.case.getCase(hmppsAuthClient)(req, throughcareRes)
       expect(getThroughcareSpy).not.toHaveBeenCalled()
@@ -424,6 +390,40 @@ describe('caseController', () => {
         'pages/overview',
         expect.objectContaining({ throughcareRows: undefined, throughcareUnavailable: undefined }),
       )
+    })
+
+    describe('getCase - GPS data logic (EMDI)', () => {
+      beforeEach(() => {
+        res.locals.user = { username: 'test-user', authSource: 'nomis', token: 'token-1' }
+        res.locals.sentences = [{ licenceConditions: [], requirements: [] } as Sentence]
+      })
+
+      afterEach(() => {
+        jest.clearAllMocks()
+        delete res.locals.sentences
+      })
+
+      it('should call existsInEMDI when location monitoring is present', async () => {
+        hasLocationMonitoringSpy.mockReturnValue(true)
+        existsInEMDISpy.mockResolvedValue({ uri: 'https://emdi-uri' })
+        await controllers.case.getCase(hmppsAuthClient)(req, res)
+        expect(hasLocationMonitoringSpy).toHaveBeenCalled()
+        expect(existsInEMDISpy).toHaveBeenCalledWith(crn, 'token-1')
+        expect(renderSpy).toHaveBeenCalledWith(
+          'pages/overview',
+          expect.objectContaining({
+            locationMonitoringUri: 'https://emdi-uri',
+            personExistsResponse: { uri: 'https://emdi-uri' },
+          }),
+        )
+      })
+
+      it('should not call existsInEMDI when NO location monitoring is present', async () => {
+        hasLocationMonitoringSpy.mockReturnValue(false)
+        await controllers.case.getCase(hmppsAuthClient)(req, res)
+        expect(hasLocationMonitoringSpy).toHaveBeenCalled()
+        expect(existsInEMDISpy).not.toHaveBeenCalled()
+      })
     })
   })
 })

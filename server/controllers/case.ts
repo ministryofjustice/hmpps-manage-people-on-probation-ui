@@ -12,6 +12,7 @@ import logger from '../../logger'
 import { getThroughcareRows } from '../utils/throughcare'
 import { getCheckinEligibility } from '../utils/getCheckinEligibility'
 import { getSentencesOverviewRows } from '../utils/sentencesOverview'
+import { PersonExistsResponse } from '../data/emdiClient'
 
 const caseController: Controller<readonly ['getCase'], void> = {
   getCase: hmppsAuthClient => {
@@ -74,14 +75,21 @@ const caseController: Controller<readonly ['getCase'], void> = {
       const hasDeceased = req.session.data.personalDetails?.[crn]?.overview?.dateOfDeath !== undefined
       const hasPractitioner = practitioner ? !practitioner.unallocated : false
       const canAccessCheckins = hasPractitioner && res.locals.flags?.enableESupervisionCheckins === true
-      const hasLocationMonitoringData = (res.locals?.sentences || []).some(item =>
-        hasLocationMonitoring(item?.licenceConditions, item?.requirements),
-      )
-      const [upcomingCheckin, personExistsResponse] = await Promise.all([
+
+      let personExistsFetch: Promise<PersonExistsResponse>
+
+      if (!res.locals.flags?.enableNewOverview) {
+        const hasLocationMonitoringData = (res.locals?.sentences || []).some(item =>
+          hasLocationMonitoring(item?.licenceConditions, item?.requirements),
+        )
+        personExistsFetch = hasLocationMonitoringData ? existsInEMDI(crn, token) : undefined
+      }
+
+      const [upcomingCheckin, personExistsResponse, sentencesRows] = await Promise.all([
         getUpcomingCheckinDetails(token, crn, offenderCheckinsByCRNResponse?.status),
-        hasLocationMonitoringData ? existsInEMDI(crn, token) : undefined,
+        personExistsFetch,
+        getSentencesOverviewRows(overview.sentences, res.locals.sentences, crn, token),
       ])
-      const sentencesRows = getSentencesOverviewRows(overview.sentences, res.locals.sentences)
 
       return res.render('pages/overview', {
         overview,

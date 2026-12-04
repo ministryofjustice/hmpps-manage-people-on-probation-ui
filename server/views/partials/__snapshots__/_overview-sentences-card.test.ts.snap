@@ -1,0 +1,107 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`Overview sentences card renders the sentence card when there are no sentences 1`] = `
+"
+<section class="app-summary-card" data-qa="sentenceCard">
+  <header class="app-summary-card__header">
+    <h3 class="app-summary-card__title">
+      Sentence
+    </h3>
+  </header>
+  <div class="app-summary-card__body">
+<dl class="govuk-summary-list">
+  <div class="govuk-summary-list__row">
+    <dt class="govuk-summary-list__key">
+      <span data-qa="orderLabel">Order</span>
+    </dt>
+    <dd class="govuk-summary-list__value">
+      <span data-qa="orderValue">No active sentence</span>
+    </dd>
+  </div>
+</dl>
+  </div>
+</section>"
+`;
+
+exports[`Overview sentences card renders the sentence card with one sentence 1`] = `
+"
+  <section class="app-summary-card app-summary-card--light" data-qa="sentenceCard">
+  <header class="app-summary-card__header">
+    <h3 class="app-summary-card__title">
+      Sentence
+    </h3>
+      <div class="app-summary-card__actions">
+          <a class="govuk-link" href="/case/X456123/sentence">
+                View all sentence information</a>
+      </div>
+  </header>
+  <div class="app-summary-card__body">
+    <table class="govuk-table mpop-table--responsive">
+  <thead class="govuk-table__head">
+    <tr class="govuk-table__row">
+      <th scope="col" class="govuk-table__header">Sentence</th>
+      <th scope="col" class="govuk-table__header">Start date</th>
+      <th scope="col" class="govuk-table__header">End date</th>
+      <th scope="col" class="govuk-table__header">Length</th>
+      <th scope="col" class="govuk-table__header">Time elapsed</th>
+    </tr>
+  </thead>
+  <tbody class="govuk-table__body">
+    <tr class="govuk-table__row">
+      <td class="govuk-table__cell"
+   data-label="Sentence"><details class="govuk-details govuk-!-margin-0"
+   data-details-column-span="">
+  <summary class="govuk-details__summary">
+    <span class="govuk-details__summary-text">
+      CJA - Deferred Sentence
+    </span>
+  </summary>
+  <div class="govuk-details__text">
+<dl class="govuk-summary-list app-summary-list--auto-width app-summary-list--border-bottom govuk-!-margin-bottom-2">
+  <div class="govuk-summary-list__row">
+    <dt class="govuk-summary-list__key">
+      <span data-qa="mainOffenceLabel">Main offence</span>
+    </dt>
+    <dd class="govuk-summary-list__value">
+      <span data-qa="mainOffenceValue">Fraud</span>
+    </dd>
+  </div>
+  <div class="govuk-summary-list__row">
+    <dt class="govuk-summary-list__key">
+      <span data-qa="orderLabel">Order</span>
+    </dt>
+    <dd class="govuk-summary-list__value">
+      <span data-qa="orderValue">CJA - Deferred Sentence</span>
+    </dd>
+  </div>
+  <div class="govuk-summary-list__row">
+    <dt class="govuk-summary-list__key">
+      <span data-qa="requirementsLabel">Requirements</span>
+    </dt>
+    <dd class="govuk-summary-list__value">
+      <span data-qa="requirementsValue">
+              Some requirement
+              <br />
+              Another requirement
+          </span>
+    </dd>
+  </div>
+</dl>
+      <p><a href="/case/X456123/sentence?number=4">View sentence details</a></p>
+  </div>
+</details>
+</td>
+      <td class="govuk-table__cell"
+   data-label="Start date">30 November 2026</td>
+      <td class="govuk-table__cell"
+   data-label="End date">30 January 2027</td>
+      <td class="govuk-table__cell"
+   data-label="Length">2 months</td>
+      <td class="govuk-table__cell"
+   data-label="Time elapsed">3 days</td>
+    </tr>
+  </tbody>
+</table>
+  </div>
+</section>"
+`;

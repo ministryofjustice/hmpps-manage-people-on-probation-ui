@@ -1,15 +1,28 @@
 import { Sentence } from '../data/model/overview'
 import { Sentence as SentenceDetails } from '../data/model/sentenceDetails'
 import { getSentencesOverviewRows } from './sentencesOverview'
+import { REQUIREMENT_GPS_TAGGING_CODE } from '../middleware/checkLocationMonitoring'
+import { existsInEMDI } from '../middleware/existsInEMDI'
+
+jest.mock('../middleware/existsInEMDI')
+
+const crn = 'X123123'
+const token = 'TEST_TOKEN'
+
+const existsInEMDISpy = (existsInEMDI as jest.MockedFunction<typeof existsInEMDI>).mockResolvedValue({
+  uri: `https://emdi/${crn}`,
+})
 
 describe('Sentences overview', () => {
   describe('sentencesOverviewRows', () => {
-    beforeEach(() => {
-      jest.useFakeTimers().setSystemTime(new Date('2026-12-03T12:00:00.000Z'))
-    })
+    let sentencesOverviews: Sentence[]
+    let sentencesDetails: SentenceDetails[]
 
-    it('returns sentences overview rows with requirements from sentences', () => {
-      const sentenceOverviews: Sentence[] = [
+    beforeEach(() => {
+      jest.clearAllMocks()
+      jest.useFakeTimers().setSystemTime(new Date('2026-12-03T12:00:00.000Z'))
+
+      sentencesOverviews = [
         {
           additionalOffences: [
             { code: 'A1', description: 'Additional offence 1' },
@@ -26,7 +39,8 @@ describe('Sentences overview', () => {
           order: { description: 'Custody > 12 Months', startDate: '2026-09-20', endDate: '2028-11-30', length: 26 },
         },
       ]
-      const sentenceDetails: SentenceDetails[] = [
+
+      sentencesDetails = [
         {
           id: 1,
           eventNumber: '4',
@@ -47,8 +61,10 @@ describe('Sentences overview', () => {
           requirements: [],
         },
       ]
+    })
 
-      expect(getSentencesOverviewRows(sentenceOverviews, sentenceDetails)).toEqual([
+    it('returns sentences overview rows with requirements from sentences', async () => {
+      expect(await getSentencesOverviewRows(sentencesOverviews, sentencesDetails, crn, token)).toEqual([
         {
           eventNumber: '4',
           order: 'CJA - Deferred Sentence',
@@ -58,7 +74,7 @@ describe('Sentences overview', () => {
           elapsed: '3 days',
           mainOffence: 'Fraud',
           additionalOffencesCount: 2,
-          requirements: ['Some requirement', 'Another requirement'],
+          requirements: [{ text: 'Some requirement' }, { text: 'Another requirement' }],
         },
         {
           eventNumber: '5',
@@ -72,6 +88,60 @@ describe('Sentences overview', () => {
           requirements: [],
         },
       ])
+    })
+
+    describe('when some of the requirements have a GPS tagging code', () => {
+      beforeEach(() => {
+        sentencesDetails[0].requirements.push({
+          id: 3,
+          description: 'GPS-related requirement',
+          code: REQUIREMENT_GPS_TAGGING_CODE,
+        })
+      })
+
+      it('checks if the person exists in EMDI', async () => {
+        await getSentencesOverviewRows(sentencesOverviews, sentencesDetails, crn, token)
+
+        expect(existsInEMDISpy).toHaveBeenCalledWith(crn, token)
+      })
+
+      it('returns GPS tagging requirements with a link', async () => {
+        const result = await getSentencesOverviewRows(sentencesOverviews, sentencesDetails, crn, token)
+
+        expect(result[0]).toEqual(
+          expect.objectContaining({
+            requirements: [
+              { text: 'Some requirement' },
+              { text: 'Another requirement' },
+              { text: 'Location Monitoring', emdiUrl: `https://emdi/${crn}` },
+            ],
+          }),
+        )
+      })
+
+      it('does not return GPS tagging requirements with a link if the person does not exist in EMDI', async () => {
+        existsInEMDISpy.mockResolvedValue({ uri: undefined })
+
+        const result = await getSentencesOverviewRows(sentencesOverviews, sentencesDetails, crn, token)
+
+        expect(result[0]).toEqual(
+          expect.objectContaining({
+            requirements: [
+              { text: 'Some requirement' },
+              { text: 'Another requirement' },
+              { text: 'Location Monitoring' },
+            ],
+          }),
+        )
+      })
+    })
+
+    describe('when none of the requirements have a GPS tagging code', () => {
+      it('does not check if the person exists in EMDI', async () => {
+        await getSentencesOverviewRows(sentencesOverviews, sentencesDetails, crn, token)
+
+        expect(existsInEMDISpy).not.toHaveBeenCalled()
+      })
     })
   })
 })
