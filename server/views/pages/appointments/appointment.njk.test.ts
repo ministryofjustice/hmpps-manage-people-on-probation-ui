@@ -159,7 +159,7 @@ describe('Appointment detail page', () => {
       )
     })
 
-    it('outcome is Panel decision declient', () => {
+    it('outcome is Panel decision declined', () => {
       const env = createNunjucksTestEnv()
       env.addFilter('toYesNo', toYesNo)
       const $ = cheerio.load(

@@ -74,8 +74,8 @@
 
     {% if isEarlyTermination %}
       {% set outcome = appointment.outcome | toSentenceCase %}
-      {% if isEarlyTermination and outcome === "Panel decision approved" or outcome === "Approval letter sent" or outcome.includes('Panel decision declined') %}
-        {% set sentencesDeepLink = deliusDeepLinkUrl('eventsList', appointment.personSummary.crn) %}
+      {% if outcome and (outcome === "Panel decision approved" or outcome === "Approval letter sent" or outcome.includes('Panel decision declined')) %}
+        {% set sentencesDeepLink = deliusDeepLinkUrl('eventsList', crn) %}
         {% set bannerHtml %}
             {% if outcome === 'Panel decision approved' %}
                 <p class="govuk-body">Your early termination request has been approved by the panel.</br>
