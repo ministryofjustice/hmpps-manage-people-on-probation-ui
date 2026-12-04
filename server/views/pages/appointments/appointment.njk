@@ -75,25 +75,26 @@
     {% if isEarlyTermination %}
       {% set outcome = appointment.outcome | toSentenceCase %}
       {% if isEarlyTermination and outcome === "Panel decision approved" or outcome === "Approval letter sent" or outcome.includes('Panel decision declined') %}
+        {% set sentencesDeepLink = deliusDeepLinkUrl('eventsList', appointment.personSummary.crn) %}
         {% set bannerHtml %}
             {% if outcome === 'Panel decision approved' %}
                 <p class="govuk-body">Your early termination request has been approved by the panel.</br>
                 You need to
-                    <a class="govuk-link" href="{{deliusDeepLinkUrl('eventsList', appointment.personSummary.crn)}}" target="_blank" rel="external noopener noreferrer">
+                    <a class="govuk-link" href="{{sentencesDeepLink}}" target="_blank" rel="external noopener noreferrer">
                         complete the termination of the sentence on NDelius.<span class="govuk-visually-hidden"> (opens in new tab)</span>
                     </a>
                 </p>
             {% elif outcome === 'Approval letter sent' %}
-                <p class="govuk-body">{{headerPersonName.forename}} has been informed of their early termination approval.</p>
-                <p class="govuk-body">You need to
-                    <a class="govuk-link" href="{{deliusDeepLinkUrl('eventsList', appointment.personSummary.crn)}}" target="_blank" rel="external noopener noreferrer">
+                <p class="govuk-body">{{headerPersonName.forename}} has been informed of their early termination approval.</br>
+                You need to
+                    <a class="govuk-link" href="{{sentencesDeepLink}}" target="_blank" rel="external noopener noreferrer">
                         complete the termination of the sentence on NDelius.<span class="govuk-visually-hidden"> (opens in new tab)</span>
                     </a>
                 </p>
             {% else %}
-                <p class="govuk-body">Your early termination request has been declined by the panel.</p>
-                <p class="govuk-body">You need to review the panel's reasons and add any required information to
-                    <a class="govuk-link" href="{{deliusDeepLinkUrl('eventsList', appointment.personSummary.crn)}}" target="_blank" rel="external noopener noreferrer">
+                <p class="govuk-body">Your early termination request has been declined by the panel.</br>
+                You need to review the panel's reasons and add any required information to
+                    <a class="govuk-link" href="{{sentencesDeepLink}}" target="_blank" rel="external noopener noreferrer">
                         manage the outcome on NDelius.<span class="govuk-visually-hidden"> (opens in new tab)</span>
                     </a>
                 </p>

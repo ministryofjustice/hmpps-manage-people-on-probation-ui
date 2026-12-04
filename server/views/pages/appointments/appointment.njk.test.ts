@@ -98,4 +98,94 @@ describe('Appointment detail page', () => {
       'https://ndelius-dummy-url/NDelius-war/delius/JSP/deeplink.xhtml?component=DrugHistory&CRN=X000001&EventNumber=7654321',
     )
   })
+
+  describe('ET Outcome based banners', () => {
+    it('outcome is Panel decision approved', () => {
+      const env = createNunjucksTestEnv()
+      env.addFilter('toYesNo', toYesNo)
+      const $ = cheerio.load(
+        env.render('pages/appointments/appointment.njk', {
+          crn,
+          id: appointment.id,
+          url: '',
+          queryParams: [],
+          hidePageHeader: true,
+          personAppointment: {
+            personSummary: { name: { forename: 'Eula', surname: 'Schmeler' } },
+            appointment: {
+              outcome: 'Panel decision approved',
+            },
+            documents: [],
+          },
+          drugHistoryContactTypes,
+          enforcementContactTypes,
+          isInThePast,
+          lastUpdatedBy,
+          isEarlyTermination: true,
+        }),
+      )
+      expect($('.moj-alert--information').text()).toContain(
+        'Your early termination request has been approved by the panel.',
+      )
+    })
+
+    it('outcome is Approval letter sent', () => {
+      const env = createNunjucksTestEnv()
+      env.addFilter('toYesNo', toYesNo)
+      const $ = cheerio.load(
+        env.render('pages/appointments/appointment.njk', {
+          crn,
+          id: appointment.id,
+          url: '',
+          queryParams: [],
+          hidePageHeader: true,
+          personAppointment: {
+            personSummary: { name: { forename: 'Eula', surname: 'Schmeler' } },
+            appointment: {
+              outcome: 'Approval Letter Sent',
+            },
+            documents: [],
+          },
+          drugHistoryContactTypes,
+          enforcementContactTypes,
+          isInThePast,
+          lastUpdatedBy,
+          isEarlyTermination: true,
+          headerPersonName: { forename: 'Forename' },
+        }),
+      )
+      expect($('.moj-alert--information').text()).toContain(
+        'Forename has been informed of their early termination approval.',
+      )
+    })
+
+    it('outcome is Panel decision declient', () => {
+      const env = createNunjucksTestEnv()
+      env.addFilter('toYesNo', toYesNo)
+      const $ = cheerio.load(
+        env.render('pages/appointments/appointment.njk', {
+          crn,
+          id: appointment.id,
+          url: '',
+          queryParams: [],
+          hidePageHeader: true,
+          personAppointment: {
+            personSummary: { name: { forename: 'Eula', surname: 'Schmeler' } },
+            appointment: {
+              outcome: 'Panel decision declined - other',
+            },
+            documents: [],
+          },
+          drugHistoryContactTypes,
+          enforcementContactTypes,
+          isInThePast,
+          lastUpdatedBy,
+          isEarlyTermination: true,
+        }),
+      )
+      expect($('.moj-alert--information').text()).toContain(
+        'Your early termination request has been declined by the panel.',
+      )
+    })
+  })
 })
