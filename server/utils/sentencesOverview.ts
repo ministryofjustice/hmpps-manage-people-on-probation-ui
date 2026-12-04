@@ -1,8 +1,14 @@
 import { Sentence } from '../data/model/overview'
-import { Sentence as SentenceDetails } from '../data/model/sentenceDetails'
+import { LicenceCondition, Requirement, Sentence as SentenceDetails } from '../data/model/sentenceDetails'
 import { monthsOrDaysElapsed } from './monthsOrDaysElapsed'
-import { hasLocationMonitoring, REQUIREMENT_GPS_TAGGING_CODE } from '../middleware/checkLocationMonitoring'
+import {
+  hasLocationMonitoring,
+  LICENCE_GPS_TAGGING_CODE,
+  REQUIREMENT_GPS_TAGGING_CODE,
+} from '../middleware/checkLocationMonitoring'
 import { existsInEMDI } from '../middleware/existsInEMDI'
+
+type TextWithEmdiUrl = { text: string; emdiUrl?: string }
 
 export type SentencesOverviewRow = {
   eventNumber: string
@@ -13,7 +19,30 @@ export type SentencesOverviewRow = {
   elapsed?: string
   mainOffence: string
   additionalOffencesCount?: number
-  requirements: { text: string; emdiUrl?: string }[]
+  requirements: TextWithEmdiUrl[]
+  licenceConditions: TextWithEmdiUrl[]
+}
+
+const isRequirement = (requirement: Requirement | LicenceCondition): requirement is Requirement =>
+  'description' in requirement
+
+const addEmdiUrl = (entity: Requirement | LicenceCondition, emdiUrl?: string): TextWithEmdiUrl => {
+  const isLocationMonitoring = isRequirement(entity)
+    ? entity.code === REQUIREMENT_GPS_TAGGING_CODE
+    : entity.code === LICENCE_GPS_TAGGING_CODE
+
+  if (isLocationMonitoring) {
+    return {
+      text: 'Location Monitoring',
+      emdiUrl,
+    }
+  }
+
+  const description = isRequirement(entity) ? entity.description : entity.mainDescription
+
+  return {
+    text: description,
+  }
 }
 
 export const getSentencesOverviewRows = async (
@@ -41,17 +70,14 @@ export const getSentencesOverviewRows = async (
     const { description, startDate, endDate, length } = order ?? {}
     const details = sentenceDetails.find(s => s.eventNumber === eventNumber)
     const requirements: SentencesOverviewRow['requirements'] =
-      details?.requirements.map(r => {
-        const isLM = r.code === REQUIREMENT_GPS_TAGGING_CODE
-        return {
-          text: isLM ? 'Location Monitoring' : r.description,
-          emdiUrl: isLM ? emdiUrl : undefined,
-        }
-      }) || []
+      details?.requirements.map(r => addEmdiUrl(r, emdiUrl)) || []
 
     if (rarDescription) {
       requirements.push({ text: `Rehabilitation Activity Requirement (RAR): ${rarDescription}` })
     }
+
+    const licenceConditions: SentencesOverviewRow['licenceConditions'] =
+      details?.licenceConditions.map(c => addEmdiUrl(c, emdiUrl)) || []
 
     return {
       eventNumber,
@@ -63,6 +89,7 @@ export const getSentencesOverviewRows = async (
       mainOffence,
       additionalOffencesCount: additionalOffences.length,
       requirements,
+      licenceConditions,
     }
   })
 }

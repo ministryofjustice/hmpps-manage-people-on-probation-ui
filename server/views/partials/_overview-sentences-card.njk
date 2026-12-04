@@ -3,6 +3,14 @@
 {% from "govuk/components/summary-list/macro.njk" import govukSummaryList %}
 {% from "govuk/components/details/macro.njk" import govukDetails %}
 
+{% macro requirementOrLicenceCondition(entity, loop, dataQa) %}
+  {% if not loop.first %}<br />{% endif %}
+  {{ entity.text }}
+  {% if entity.emdiUrl -%}
+    <a href="{{ entity.emdiUrl }}" data-qa="{{ dataQa }}">View (GPS tagging) Trail Monitoring data</a>
+  {%- endif %}
+{% endmacro %}
+
 {% set numberOfSentences = sentencesRows | length %}
 
 {%- if numberOfSentences > 0 -%}
@@ -13,11 +21,13 @@
 
     {% set requirementsHtml %}
       {% for requirement in sentence.requirements -%}
-        {% if not loop.first %}<br />{% endif %}
-        {{ requirement.text }}
-        {% if requirement.emdiUrl -%}
-          <a href="{{ requirement.emdiUrl }}" data-qa="requirementsEMDILink">View (GPS tagging) Trail Monitoring data</a>
-        {%- endif %}
+        {{ requirementOrLicenceCondition(requirement, loop, 'requirementsEMDILink') }}
+      {%- endfor %}
+    {% endset %}
+
+    {% set licenceConditionsHtml %}
+      {% for licenceCondition in sentence.licenceConditions -%}
+        {{ requirementOrLicenceCondition(licenceCondition, loop, 'licenceConditionsEMDILink') }}
       {%- endfor %}
     {% endset %}
 
@@ -36,11 +46,11 @@
           {
             key: { html: '<span data-qa="requirementsLabel">Requirements</span>' },
             value: { html: '<span data-qa="requirementsValue">' + requirementsHtml + '</span>' }
-          } if sentence.requirements | length and not showLicenceRow,
+          } if sentence.requirements | length,
           {
             key: { html: '<span data-qa="licenceConditionsLabel">Licence conditions</span>' },
-            value: { html: '<span data-qa="licenceConditionsValue">' + licences + '</span>' }
-          } if showLicenceRow
+            value: { html: '<span data-qa="licenceConditionsValue">' + licenceConditionsHtml + '</span>' }
+          } if sentence.licenceConditions | length
         ]
       }) }}
 

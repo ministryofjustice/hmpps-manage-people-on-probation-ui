@@ -19,6 +19,7 @@ const baseSentenceRow: SentencesOverviewRow = {
   mainOffence: 'Fraud',
   additionalOffencesCount: 2,
   requirements: [{ text: 'Some requirement' }, { text: 'Another requirement' }],
+  licenceConditions: [{ text: 'Licence condition' }],
 }
 
 describe('Overview sentences card', () => {
@@ -65,36 +66,46 @@ describe('Overview sentences card', () => {
     expect(normaliseText($('[data-qa="orderValue"]').text())).toEqual('Pre-sentence')
   })
 
-  it('does not show requirements if there are none', () => {
+  it('does not show requirements or licence conditions if there are none', () => {
     const html = render({
       sentencesRows: [
         {
           ...baseSentenceRow,
           requirements: [],
+          licenceConditions: [],
         },
       ],
     })
     const $ = cheerio.load(html)
 
     expect($('[data-qa="requirementsLabel"], [data-qa="requirementsValue"]').length).toEqual(0)
+    expect($('[data-qa="licenceConditionsLabel"], [data-qa="licenceConditionsValue"]').length).toEqual(0)
   })
 
-  it('renders an EMDI link for requirements with location monitoring', () => {
+  it('renders an EMDI link for requirements and licence conditions with location monitoring', () => {
     const html = render({
       sentencesRows: [
         {
           ...baseSentenceRow,
-          requirements: [{ text: 'Location monitoring requirement', emdiUrl: 'https://emdi/X456789' }],
+          requirements: [{ text: 'Location Monitoring', emdiUrl: 'https://emdi/X456789' }],
+          licenceConditions: [{ text: 'Location Monitoring', emdiUrl: 'https://emdi/X456789' }],
         },
       ],
     })
     const $ = cheerio.load(html)
 
-    const link = $('[data-qa="requirementsEMDILink"]')
+    const requirementEmdiLink = $('[data-qa="requirementsEMDILink"]')
 
-    expect($('[data-qa="requirementsValue"]').text()).toContain('Location monitoring')
-    expect(link).toHaveLength(1)
-    expect(normaliseText(link.text())).toEqual('View (GPS tagging) Trail Monitoring data')
-    expect(link.attr('href')).toEqual('https://emdi/X456789')
+    expect($('[data-qa="requirementsValue"]').text()).toContain('Location Monitoring')
+    expect(requirementEmdiLink).toHaveLength(1)
+    expect(normaliseText(requirementEmdiLink.text())).toEqual('View (GPS tagging) Trail Monitoring data')
+    expect(requirementEmdiLink.attr('href')).toEqual('https://emdi/X456789')
+
+    const licenceConditionEmdiLink = $('[data-qa="licenceConditionsEMDILink"]')
+
+    expect($('[data-qa="licenceConditionsValue"]').text()).toContain('Location Monitoring')
+    expect(licenceConditionEmdiLink).toHaveLength(1)
+    expect(normaliseText(licenceConditionEmdiLink.text())).toEqual('View (GPS tagging) Trail Monitoring data')
+    expect(licenceConditionEmdiLink.attr('href')).toEqual('https://emdi/X456789')
   })
 })

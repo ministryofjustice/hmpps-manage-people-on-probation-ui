@@ -80,9 +80,19 @@ exports[`Overview sentences card renders the sentence card with one sentence 1`]
     </dt>
     <dd class="govuk-summary-list__value">
       <span data-qa="requirementsValue">
-              Some requirement
-              <br />
-              Another requirement
+        Some requirement
+        <br />
+        Another requirement
+          </span>
+    </dd>
+  </div>
+  <div class="govuk-summary-list__row">
+    <dt class="govuk-summary-list__key">
+      <span data-qa="licenceConditionsLabel">Licence conditions</span>
+    </dt>
+    <dd class="govuk-summary-list__value">
+      <span data-qa="licenceConditionsValue">
+        Licence condition
           </span>
     </dd>
   </div>

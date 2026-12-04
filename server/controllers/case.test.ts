@@ -189,6 +189,7 @@ const mockSentencesRows: SentencesOverviewRow[] = [
     order: 'Custody > 12 months',
     mainOffence: 'Fraud',
     requirements: [],
+    licenceConditions: [],
   },
 ]
 const getSentencesOverviewRowsSpy = (

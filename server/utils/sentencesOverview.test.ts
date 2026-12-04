@@ -1,7 +1,7 @@
 import { Sentence } from '../data/model/overview'
 import { Sentence as SentenceDetails } from '../data/model/sentenceDetails'
 import { getSentencesOverviewRows } from './sentencesOverview'
-import { REQUIREMENT_GPS_TAGGING_CODE } from '../middleware/checkLocationMonitoring'
+import { LICENCE_GPS_TAGGING_CODE, REQUIREMENT_GPS_TAGGING_CODE } from '../middleware/checkLocationMonitoring'
 import { existsInEMDI } from '../middleware/existsInEMDI'
 
 jest.mock('../middleware/existsInEMDI')
@@ -9,9 +9,7 @@ jest.mock('../middleware/existsInEMDI')
 const crn = 'X123123'
 const token = 'TEST_TOKEN'
 
-const existsInEMDISpy = (existsInEMDI as jest.MockedFunction<typeof existsInEMDI>).mockResolvedValue({
-  uri: `https://emdi/${crn}`,
-})
+const existsInEMDISpy = existsInEMDI as jest.MockedFunction<typeof existsInEMDI>
 
 describe('Sentences overview', () => {
   describe('sentencesOverviewRows', () => {
@@ -19,8 +17,12 @@ describe('Sentences overview', () => {
     let sentencesDetails: SentenceDetails[]
 
     beforeEach(() => {
-      jest.clearAllMocks()
+      jest.resetAllMocks()
       jest.useFakeTimers().setSystemTime(new Date('2026-12-03T12:00:00.000Z'))
+
+      existsInEMDISpy.mockResolvedValue({
+        uri: `https://emdi/${crn}`,
+      })
 
       sentencesOverviews = [
         {
@@ -75,6 +77,7 @@ describe('Sentences overview', () => {
           mainOffence: 'Fraud',
           additionalOffencesCount: 2,
           requirements: [{ text: 'Some requirement' }, { text: 'Another requirement' }],
+          licenceConditions: [],
         },
         {
           eventNumber: '5',
@@ -86,6 +89,7 @@ describe('Sentences overview', () => {
           mainOffence: 'Attempted murder',
           additionalOffencesCount: 0,
           requirements: [],
+          licenceConditions: [],
         },
       ])
     })
@@ -136,7 +140,33 @@ describe('Sentences overview', () => {
       })
     })
 
-    describe('when none of the requirements have a GPS tagging code', () => {
+    describe('when some of the licence conditions have a GPS tagging code', () => {
+      beforeEach(() => {
+        sentencesDetails[0].licenceConditions.push({
+          id: 4,
+          mainDescription: 'GPS-related licence condition',
+          code: LICENCE_GPS_TAGGING_CODE,
+        })
+      })
+
+      it('checks if the person exists in EMDI', async () => {
+        await getSentencesOverviewRows(sentencesOverviews, sentencesDetails, crn, token)
+
+        expect(existsInEMDISpy).toHaveBeenCalledWith(crn, token)
+      })
+
+      it('returns GPS tagging licence conditions with a link', async () => {
+        const result = await getSentencesOverviewRows(sentencesOverviews, sentencesDetails, crn, token)
+
+        expect(result[0]).toEqual(
+          expect.objectContaining({
+            licenceConditions: [{ text: 'Location Monitoring', emdiUrl: `https://emdi/${crn}` }],
+          }),
+        )
+      })
+    })
+
+    describe('when none of the requirements or licence conditions have a GPS tagging code', () => {
       it('does not check if the person exists in EMDI', async () => {
         await getSentencesOverviewRows(sentencesOverviews, sentencesDetails, crn, token)
 
